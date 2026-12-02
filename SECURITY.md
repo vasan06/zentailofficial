@@ -1,21 +1,13 @@
-# Security Policy
+# Security
 
-## Supported Versions
+Report vulnerabilities privately to the repository owner through GitHub's private vulnerability reporting where enabled. Do not post credentials or personal appointment data in public issues.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+The refurbishment adds server-verified authentication, database-backed role checks, appointment ownership enforcement, CSRF protection, login throttling, safe image processing, validation and security headers. Tests use isolated data.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Required operator action
 
-## Reporting a Vulnerability
+The original repository contained database, mail and session credentials. Rotate them with the providers before deploying this release. Current-source removal cannot invalidate copies or remove Git history. Configure fresh values through environment variables and keep `.env` untracked.
 
-Use this section to tell people how to report a vulnerability.
+Use HTTPS, secure cookies, a shared Redis rate-limit store and least-privilege MongoDB credentials. Run the documented migration/index commands with writes paused. Grant administrator roles only through the explicit server CLI or a controlled operator process.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+No security review can guarantee the absence of all vulnerabilities. Dependency checks and automated regression tests cover the documented scenarios; production infrastructure, providers and account recovery require deployment-specific verification.

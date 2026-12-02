@@ -1,0 +1,704 @@
+[
+  {
+    "name": "Cotton City Pet's Poly Clinic",
+    "lat": 11.015,
+    "lng": 76.955,
+    "address": "Alagesan Road, Saibaba Colony"
+  },
+  {
+    "name": "SKS Veterinary Hospital",
+    "lat": 11.01,
+    "lng": 76.95,
+    "address": "Bharathi Park, Saibaba Colony"
+  },
+  {
+    "name": "Pet Zone Veterinary Clinic",
+    "lat": 11.02,
+    "lng": 76.96,
+    "address": "RS Puram"
+  },
+  {
+    "name": "A To Z Pet Polyclinic",
+    "lat": 11.025,
+    "lng": 76.97,
+    "address": "Avinashi Road, Peelamedu"
+  },
+  {
+    "name": "Veterinary Poly Clinic",
+    "lat": 11.0,
+    "lng": 76.965,
+    "address": "Townhall"
+  },
+  {
+    "name": "Paws Pet Care Clinic",
+    "lat": 11.03,
+    "lng": 76.955,
+    "address": "Saravanampatti"
+  },
+  {
+    "name": "Selva Veterinary Clinic",
+    "lat": 11.008,
+    "lng": 76.968,
+    "address": "Peelamedu"
+  },
+  {
+    "name": "Sanchu Animal Hospital",
+    "lat": 11.016,
+    "lng": 76.952,
+    "address": "NTC Murugan Mills"
+  },
+  {
+    "name": "JP Pet Hospital",
+    "lat": 11.022,
+    "lng": 76.962,
+    "address": "RS Puram, Venkata Krishna Rd"
+  },
+  {
+    "name": "Blue Cross of India CBE",
+    "lat": 11.0125,
+    "lng": 76.9652,
+    "address": "Avinashi Road, Peelamedu"
+  },
+  {
+    "name": "City Pets Poly Clinic",
+    "lat": 11.014,
+    "lng": 76.953,
+    "address": "Saibaba Colony"
+  },
+  {
+    "name": "RNK Veterinary Clinic",
+    "lat": 11.018,
+    "lng": 76.957,
+    "address": "Saibaba Colony"
+  },
+  {
+    "name": "Animal Kingdom Vet",
+    "lat": 11.0089,
+    "lng": 76.9681,
+    "address": "Gandhipuram"
+  },
+  {
+    "name": "Vets4Pets Clinic",
+    "lat": 11.0254,
+    "lng": 76.961,
+    "address": "Saibaba Colony"
+  },
+  {
+    "name": "SKS Peelamedu Branch",
+    "lat": 11.025,
+    "lng": 76.97,
+    "address": "Bharathi Colony Road, Peelamedu"
+  },
+  {
+    "name": "Pet Speciality Hospitality",
+    "lat": 11.0201,
+    "lng": 76.9603,
+    "address": "RS Puram"
+  },
+  {
+    "name": "Pets Veterinary Clinic",
+    "lat": 11.012,
+    "lng": 76.962,
+    "address": "Pankaja Mill Road, Ramanathapuram"
+  },
+  {
+    "name": "Happy Paws Centre",
+    "lat": 10.9955,
+    "lng": 76.959,
+    "address": "Singanallur"
+  },
+  {
+    "name": "Govt Veterinary Hospital Vilankurichi",
+    "lat": 11.035,
+    "lng": 76.975,
+    "address": "Vilankurichi"
+  },
+  {
+    "name": "Govt Veterinary Hospital Kadampadi",
+    "lat": 11.04,
+    "lng": 76.98,
+    "address": "Maathappur Road"
+  },
+  {
+    "name": "PETS & VETS Clinic",
+    "lat": 11.045,
+    "lng": 76.945,
+    "address": "New Thillai Nagar, Vadavalli"
+  },
+  {
+    "name": "Thiru's Pet Clinic",
+    "lat": 11.0302,
+    "lng": 76.9487,
+    "address": "Thudiyalur"
+  },
+  {
+    "name": "Ram Poly Clinic",
+    "lat": 11.002,
+    "lng": 76.967,
+    "address": "New Scheme Road"
+  },
+  {
+    "name": "Manohara Pets Clinic",
+    "lat": 11.028,
+    "lng": 76.952,
+    "address": "Uppilipalayam"
+  },
+  {
+    "name": "S V Pet Care",
+    "lat": 11.032,
+    "lng": 76.94,
+    "address": "Thadagam Road, Venkitapuram"
+  },
+  {
+    "name": "Blue Plus Pet Hospital",
+    "lat": 11.018,
+    "lng": 76.958,
+    "address": "Coimbatore Central"
+  },
+  {
+    "name": "JSR Pet Multi Speciality",
+    "lat": 11.024,
+    "lng": 76.93,
+    "address": "West Ramalinga Road"
+  },
+  {
+    "name": "JM Pet Clinic",
+    "lat": 11.038,
+    "lng": 76.982,
+    "address": "Veerapandi, Periyanaickenpalayam"
+  },
+  {
+    "name": "Coimbatore Veterinary College Hospital",
+    "lat": 11.024,
+    "lng": 76.9305,
+    "address": "Hebron Road, Rampura"
+  },
+  {
+    "name": "Pet Care Coimbatore",
+    "lat": 11.0168,
+    "lng": 76.9558,
+    "address": "Race Course Road"
+  },
+  {
+    "name": "Humane Animal Hospital",
+    "lat": 11.005,
+    "lng": 76.94,
+    "address": "Cheran Nagar, Selvapuram North"
+  },
+  {
+    "name": "Sri Vinayaga Pets Clinic",
+    "lat": 11.0062,
+    "lng": 76.965,
+    "address": "Sowripalayam Road"
+  },
+  {
+    "name": "Kovai Veterinary Clinic",
+    "lat": 11.0031,
+    "lng": 76.9742,
+    "address": "Sowripalayam Pirivu, Ramanathapuram"
+  },
+  {
+    "name": "Sukadev Animal Care",
+    "lat": 11.0192,
+    "lng": 76.9691,
+    "address": "Raju Naidu Layout, Gandhipuram"
+  },
+  {
+    "name": "Copaw Pets Poly Clinic",
+    "lat": 11.0615,
+    "lng": 76.9442,
+    "address": "Thudiyalur / Kurudampalayam"
+  },
+  {
+    "name": "Tritails Veterinary Hospital",
+    "lat": 11.0028,
+    "lng": 77.0265,
+    "address": "Trichy Road, Ondipudur"
+  },
+  {
+    "name": "Nova Pet Clinic",
+    "lat": 10.9801,
+    "lng": 76.9559,
+    "address": "Sundarapuram, Kurichi"
+  },
+  {
+    "name": "Sree Meenakshi Pet Clinic",
+    "lat": 11.0178,
+    "lng": 76.939,
+    "address": "Koundampalayam"
+  },
+  {
+    "name": "Kovai Pet Clinic & Surgery",
+    "lat": 11.0185,
+    "lng": 76.9422,
+    "address": "Saibaba Colony Extension"
+  },
+  {
+    "name": "Royal Pet Clinic",
+    "lat": 11.036,
+    "lng": 76.9495,
+    "address": "Vadavalli"
+  },
+  {
+    "name": "ABC Pet Clinic",
+    "lat": 11.0292,
+    "lng": 76.9481,
+    "address": "Saibaba Colony Extension"
+  },
+  {
+    "name": "Paw & Claw Veterinary Clinic",
+    "lat": 11.0352,
+    "lng": 76.9548,
+    "address": "Nava India, Peelamedu"
+  },
+  {
+    "name": "Happy Tails Veterinary Clinic",
+    "lat": 11.0287,
+    "lng": 76.9614,
+    "address": "Gandhipuram Cross Cut Road"
+  },
+  {
+    "name": "Pawsome Pet Clinic",
+    "lat": 11.013,
+    "lng": 76.9435,
+    "address": "Udayampalayam"
+  },
+  {
+    "name": "MediPets Veterinary Clinic",
+    "lat": 11.0028,
+    "lng": 76.9718,
+    "address": "Ramanathapuram Main Road"
+  },
+  {
+    "name": "Blue Feather Pet Clinic",
+    "lat": 11.0435,
+    "lng": 76.944,
+    "address": "Vadavalli Perur Road"
+  },
+  {
+    "name": "Hill View Pet Clinic",
+    "lat": 11.052,
+    "lng": 76.9342,
+    "address": "Perur"
+  },
+  {
+    "name": "Little Paws Clinic",
+    "lat": 11.078,
+    "lng": 76.9388,
+    "address": "Poozhithottam, Thudiyalur"
+  },
+  {
+    "name": "Pets 360 Clinic",
+    "lat": 11.0221,
+    "lng": 76.9789,
+    "address": "Varadharajapuram"
+  },
+  {
+    "name": "Petz Care Veterinary Station",
+    "lat": 11.0081,
+    "lng": 76.9792,
+    "address": "SIHS Colony"
+  },
+  {
+    "name": "Prime Pet Clinic",
+    "lat": 11.0074,
+    "lng": 76.942,
+    "address": "K.K. Pudur"
+  },
+  {
+    "name": "Cozy Pet Clinic",
+    "lat": 11.0194,
+    "lng": 76.939,
+    "address": "Koundampalayam"
+  },
+  {
+    "name": "Vet Point Multi Care",
+    "lat": 10.9981,
+    "lng": 76.9691,
+    "address": "Ukkadam"
+  },
+  {
+    "name": "Snow Pet Veterinary Clinic",
+    "lat": 11.0022,
+    "lng": 76.987,
+    "address": "Ondipudur"
+  },
+  {
+    "name": "Care & Cure Pet Clinic",
+    "lat": 10.9942,
+    "lng": 76.9645,
+    "address": "Singanallur ESIC area"
+  },
+  {
+    "name": "Happy Paws Veterinary Care",
+    "lat": 11.0189,
+    "lng": 76.9755,
+    "address": "Hope College"
+  },
+  {
+    "name": "Petz Haven Veterinary Clinic",
+    "lat": 11.0265,
+    "lng": 76.958,
+    "address": "R.S. Puram West"
+  },
+  {
+    "name": "Furry Friends Clinic",
+    "lat": 11.0451,
+    "lng": 76.9662,
+    "address": "Vellakinar"
+  },
+  {
+    "name": "A1 Pet Clinic",
+    "lat": 10.9804,
+    "lng": 76.9588,
+    "address": "Kuniyamuthur"
+  },
+  {
+    "name": "Pet Zone Care Clinic",
+    "lat": 11.054,
+    "lng": 76.949,
+    "address": "Vadakovai"
+  },
+  {
+    "name": "Green Park Vet Clinic",
+    "lat": 11.0068,
+    "lng": 76.9544,
+    "address": "Tatabad, Gandhipuram"
+  },
+  {
+    "name": "Shree Pet Clinic",
+    "lat": 11.0157,
+    "lng": 76.9432,
+    "address": "Kavundampalayam Main Road"
+  },
+  {
+    "name": "VetLine Animal Clinic",
+    "lat": 11.0464,
+    "lng": 76.9781,
+    "address": "Chinniampalayam"
+  },
+  {
+    "name": "Care4Pets Veterinary Clinic",
+    "lat": 11.0285,
+    "lng": 76.9894,
+    "address": "Ondipudur Main Road"
+  },
+  {
+    "name": "Angel Pet Clinic",
+    "lat": 11.0191,
+    "lng": 76.9802,
+    "address": "Civil Aerodrome Road"
+  },
+  {
+    "name": "Sri Krishna Pets Clinic",
+    "lat": 11.0402,
+    "lng": 76.9612,
+    "address": "Cheran Ma Nagar"
+  },
+  {
+    "name": "Town Pets Clinic",
+    "lat": 11.004,
+    "lng": 76.9641,
+    "address": "Ukkadam"
+  },
+  {
+    "name": "Happy Vet Animal Care",
+    "lat": 11.0555,
+    "lng": 76.9228,
+    "address": "Perur Chettipalayam"
+  },
+  {
+    "name": "Prime Care Veterinary Clinic",
+    "lat": 11.0211,
+    "lng": 76.9729,
+    "address": "Peelamedu Pudur"
+  },
+  {
+    "name": "SR Pet Health Centre",
+    "lat": 11.0364,
+    "lng": 76.988,
+    "address": "Karaipudur, Irugur"
+  },
+  {
+    "name": "Vet & Heal Pet Clinic",
+    "lat": 11.015,
+    "lng": 76.946,
+    "address": "Goundampalayam"
+  },
+  {
+    "name": "4Paws MultiVet Centre",
+    "lat": 11.036,
+    "lng": 76.9419,
+    "address": "Velandipalayam"
+  },
+  {
+    "name": "PupCare Veterinary Clinic",
+    "lat": 11.0065,
+    "lng": 76.9805,
+    "address": "Singanallur Near Bus Stand"
+  },
+  {
+    "name": "VetTrust Pet Clinic",
+    "lat": 11.0108,
+    "lng": 76.9372,
+    "address": "Appanaickenpalayam"
+  },
+  {
+    "name": "PetsLife Clinic",
+    "lat": 11.0288,
+    "lng": 76.9441,
+    "address": "Nallampalayam"
+  },
+  {
+    "name": "Dr. Ramu Pet Clinic",
+    "lat": 10.9916,
+    "lng": 76.9552,
+    "address": "Podanur"
+  },
+  {
+    "name": "Happy Paws Clinic",
+    "lat": 10.9925,
+    "lng": 76.9708,
+    "address": "Trichy Road, Sungam"
+  },
+  {
+    "name": "Animal Aid Veterinary Clinic",
+    "lat": 11.0142,
+    "lng": 76.9891,
+    "address": "Hopes College"
+  },
+  {
+    "name": "Vetri Pet Clinic",
+    "lat": 11.0345,
+    "lng": 76.9324,
+    "address": "Perur Main Road"
+  },
+  {
+    "name": "Faith Animal Clinic",
+    "lat": 11.049,
+    "lng": 76.9548,
+    "address": "Thudiyalur Extension"
+  },
+  {
+    "name": "VetCare Animal Hospital",
+    "lat": 11.0172,
+    "lng": 76.9635,
+    "address": "R.S. Puram"
+  },
+  {
+    "name": "Paws & Claws Veterinary Clinic",
+    "lat": 11.0235,
+    "lng": 76.957,
+    "address": "Coimbatore Central"
+  },
+  {
+    "name": "PetCare Plus Clinic",
+    "lat": 11.009,
+    "lng": 76.9603,
+    "address": "Town Hall"
+  },
+  {
+    "name": "Dr. Meena Pet Clinic",
+    "lat": 11.0118,
+    "lng": 76.9685,
+    "address": "Gandhipuram"
+  },
+  {
+    "name": "FurBall Pet Clinic",
+    "lat": 11.0385,
+    "lng": 76.9522,
+    "address": "Saravanampatti"
+  },
+  {
+    "name": "Happy Tails Vet Hospital",
+    "lat": 11.0165,
+    "lng": 76.9784,
+    "address": "Ramanathapuram"
+  },
+  {
+    "name": "Pawsitive Care Vet Clinic",
+    "lat": 11.0268,
+    "lng": 76.9705,
+    "address": "Peelamedu"
+  },
+  {
+    "name": "Coimbatore Pets Clinic",
+    "lat": 11.0159,
+    "lng": 76.9451,
+    "address": "Saibaba Colony"
+  },
+  {
+    "name": "VetSmart Animal Clinic",
+    "lat": 11.0028,
+    "lng": 76.9659,
+    "address": "Ukkadam"
+  },
+  {
+    "name": "TailWaggers Veterinary Care",
+    "lat": 11.0455,
+    "lng": 76.94,
+    "address": "Vadavalli"
+  },
+  {
+    "name": "VetWorld Animal Clinic",
+    "lat": 11.0075,
+    "lng": 76.972,
+    "address": "Ramanathapuram Main Road"
+  },
+  {
+    "name": "Animal Wellness Centre",
+    "lat": 11.0192,
+    "lng": 76.9665,
+    "address": "RS Puram West"
+  },
+  {
+    "name": "Pawfect Vet Care",
+    "lat": 11.0342,
+    "lng": 76.9478,
+    "address": "Peelamedu Main Road"
+  },
+  {
+    "name": "Healthy Paws Veterinary Clinic",
+    "lat": 11.0125,
+    "lng": 76.9555,
+    "address": "Race Course Road"
+  },
+  {
+    "name": "Fur Haven Pet Clinic",
+    "lat": 11.028,
+    "lng": 76.9515,
+    "address": "Uppilipalayam"
+  },
+  {
+    "name": "Vet Clinic Plus",
+    "lat": 11.0062,
+    "lng": 76.949,
+    "address": "Selvapuram"
+  },
+  {
+    "name": "Companion Pet Clinic",
+    "lat": 11.0308,
+    "lng": 76.9585,
+    "address": "RS Puram"
+  },
+  {
+    "name": "PetLine Veterinary Hospital",
+    "lat": 11.0321,
+    "lng": 76.9402,
+    "address": "Thadagam Road"
+  },
+  {
+    "name": "Caring Paws Vet Clinic",
+    "lat": 11.0184,
+    "lng": 76.9639,
+    "address": "Gandhipuram"
+  },
+  {
+    "name": "Little Paws Vet Care",
+    "lat": 11.0245,
+    "lng": 76.9315,
+    "address": "Rampura"
+  },
+  {
+    "name": "Royal Paws Veterinary Clinic",
+    "lat": 11.0127,
+    "lng": 76.9582,
+    "address": "RS Puram"
+  },
+  {
+    "name": "Pawtopia Vet Clinic",
+    "lat": 11.0263,
+    "lng": 76.9617,
+    "address": "Saibaba Colony"
+  },
+  {
+    "name": "VetCare Plus Animal Hospital",
+    "lat": 11.0358,
+    "lng": 76.9752,
+    "address": "Vilankurichi"
+  },
+  {
+    "name": "Happy Paws Multi-Speciality Clinic",
+    "lat": 10.9958,
+    "lng": 76.9595,
+    "address": "Singanallur"
+  },
+  {
+    "name": "Fur & Feather Vet Clinic",
+    "lat": 11.0189,
+    "lng": 76.9584,
+    "address": "Coimbatore Central"
+  },
+  {
+    "name": "Animal Care Coimbatore",
+    "lat": 11.0247,
+    "lng": 76.9308,
+    "address": "Rampura"
+  },
+  {
+    "name": "Paws N Claws Veterinary Clinic",
+    "lat": 11.0165,
+    "lng": 76.9547,
+    "address": "Race Course Road"
+  },
+  {
+    "name": "VetCare Animal Hospital",
+    "lat": 11.038,
+    "lng": 76.982,
+    "address": "Veerapandi Periyanaickenpalayam"
+  },
+  {
+    "name": "Blue Cross Veterinary Hospital",
+    "lat": 11.0124,
+    "lng": 76.9651,
+    "address": "Peelamedu"
+  },
+  {
+    "name": "Pets World Veterinary Clinic",
+    "lat": 11.025,
+    "lng": 76.9705,
+    "address": "Peelamedu"
+  },
+  {
+    "name": "Healthy Tails Vet Clinic",
+    "lat": 11.0089,
+    "lng": 76.968,
+    "address": "Gandhipuram"
+  },
+  {
+    "name": "Pawsitive Veterinary Hospital",
+    "lat": 11.022,
+    "lng": 76.9625,
+    "address": "RS Puram"
+  },
+  {
+    "name": "Blue Paw Pet Clinic",
+    "lat": 11.016,
+    "lng": 76.9525,
+    "address": "NTC Murugan Mills"
+  },
+  {
+    "name": "City Pet Care Clinic",
+    "lat": 11.0142,
+    "lng": 76.9532,
+    "address": "Saibaba Colony"
+  },
+  {
+    "name": "Manohara Vet Clinic",
+    "lat": 11.028,
+    "lng": 76.9522,
+    "address": "Uppilipalayam"
+  },
+  {
+    "name": "VetPoint Pet Clinic",
+    "lat": 11.032,
+    "lng": 76.9405,
+    "address": "Thadagam Road"
+  },
+  {
+    "name": "JSR Pet Multi-Speciality Clinic",
+    "lat": 11.024,
+    "lng": 76.93,
+    "address": "West Ramalinga Road"
+  }
+]

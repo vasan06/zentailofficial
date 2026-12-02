@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+frontend/dist/
+playwright-report/
+test-results/
+work/
+.superpowers/
+static/uploads/*
+!static/uploads/.gitkeep
