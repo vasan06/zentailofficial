@@ -19,11 +19,11 @@ flask --app app init-db
 flask --app app run --port 5000
 ```
 
-For an existing database, follow [deployment and migration](docs/DEPLOYMENT.md) before `init-db`. Never reuse credentials previously committed to this repository.
+For an existing database, back it up and pause writes before running `flask --app app migrate-db --dry-run`, `flask --app app migrate-db`, and `flask --app app init-db`. Resolve any reported duplicate emails or bookings against the backup. Rotate database, mail, and session credentials exposed in the original repository before deployment.
 
 During frontend development run Flask on port 5000 and `npm run dev --prefix frontend` in another terminal. Vite proxies API requests to Flask; the production build is served by Flask directly.
 
-Register a normal account through the site, then provision administrator access using the explicit Flask CLI described in the deployment guide. The word “admin” in an email address grants no privileges.
+Register a normal account through the site, then grant its administrator role with `flask --app app set-admin staff@example.com`. Revoke it with `flask --app app set-admin --revoke staff@example.com`. The word “admin” in an email address grants no privileges.
 
 ## Structure
 
@@ -38,7 +38,6 @@ frontend/src/
   lib/                   Shared API/CSRF client
 static/                  Existing images and public styles
 tests/                  Isolated regression tests
-docs/                   Deployment, architecture and release notes
 ```
 
 ## Verification
@@ -61,4 +60,4 @@ Tests inject an isolated mock MongoDB and never use a production database. CI ru
 - Optional Firebase sign-in requires server token verification and explicit account linking; the old raw-email endpoint is no longer trusted.
 - Booking duplicate protection is per user and slot. Multi-veterinarian capacity scheduling is not modeled.
 
-See [deployment](docs/DEPLOYMENT.md), [security](SECURITY.md) and [release notes](docs/RELEASE_NOTES.md).
+The v2.0.0 release notes remain attached to the GitHub release. Browser map tiles use fixtures in automated checks; verify live map, mail, and MongoDB integrations in staging.
