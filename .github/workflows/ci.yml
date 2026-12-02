@@ -1,7 +1,7 @@
 name: Verify ZenTail
 on:
   push:
-    branches: [main, refurb]
+    branches: [main, refurb, postgresql-refurb]
   pull_request:
     branches: [main]
 permissions:

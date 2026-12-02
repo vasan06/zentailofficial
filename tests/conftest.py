@@ -1,34 +1,32 @@
-"""Isolated application fixtures: never read deployment credentials or contact MongoDB."""
+"""Isolated application fixtures using a fresh SQLite database per test."""
 
-import mongomock
 import pytest
 from werkzeug.security import generate_password_hash
 
 
 @pytest.fixture
-def db():
-    return mongomock.MongoClient(tz_aware=True).zentail_test
-
-
-@pytest.fixture
-def app(db, tmp_path):
+def app(tmp_path):
     from zentail import create_app
-    from zentail.database import ensure_indexes
+    from zentail.database import metadata
 
     application = create_app(
         {
             "TESTING": True,
             "SECRET_KEY": "test-only-not-a-deployment-secret",
-            "DATABASE": db,
-            "MONGO_URI": "",
+            "DATABASE_URL": f"sqlite:///{tmp_path / 'test.sqlite3'}",
             "SESSION_COOKIE_SECURE": False,
             "RATELIMIT_ENABLED": False,
             "UPLOAD_FOLDER": str(tmp_path / "uploads"),
             "MAIL_SUPPRESS_SEND": True,
         }
     )
-    ensure_indexes(db)
+    metadata.create_all(application.extensions["zentail_db"].engine)
     return application
+
+
+@pytest.fixture
+def db(app):
+    return app.extensions["zentail_db"]
 
 
 @pytest.fixture

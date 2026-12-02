@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
-from bson import ObjectId
 from conftest import authenticate, csrf
 
 
@@ -71,7 +71,7 @@ def test_invalid_and_missing_appointment_ids(client, admin_headers):
         )
         assert (
             client.post(
-                f"/admin/appointments/{action}/{ObjectId()}",
+                f"/admin/appointments/{action}/{uuid4()}",
                 json={"reason": "Clinic closed"},
                 headers=csrf(client),
             ).status_code

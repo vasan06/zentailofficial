@@ -4,10 +4,9 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from flask import Blueprint, current_app, jsonify, request
-from pymongo.errors import DuplicateKeyError
 from werkzeug.exceptions import BadRequest
 
-from zentail.database import get_db
+from zentail.database import DuplicateKeyError, get_db
 from zentail.repositories import serialize_document
 from zentail.security import current_user, require_admin, require_user
 

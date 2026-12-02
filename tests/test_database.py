@@ -1,126 +1,111 @@
-"""Isolated persistence contract checks: no configured Mongo server is contacted."""
+"""Persistence contract checks against isolated SQL databases."""
 
+import os
 from datetime import datetime, timezone
+from uuid import UUID, uuid4
 
-import mongomock
 import pytest
-from bson import ObjectId
 from flask import Flask
-from pymongo.errors import DuplicateKeyError
 
-from zentail.database import DatabaseUnavailable, ensure_indexes, get_db, init_db, migration_plan
+from zentail.database import (
+    DatabaseUnavailable,
+    DuplicateKeyError,
+    get_db,
+    init_db,
+    metadata,
+)
 from zentail.repositories import parse_document_id, serialize_document
 
 
-def database_app():
-    app = Flask(__name__)
-    app.config["DATABASE"] = mongomock.MongoClient(tz_aware=True).zentail
-    init_db(app)
-    return app, app.config["DATABASE"]
-
-
 def appointment(**overrides):
-    return dict(
-        email="person@example.com",
-        clinic_name="Clinic",
-        date="2027-01-05",
-        time="09:00",
-        status="pending",
-        active=True,
-        consulted=False,
-        cancelled=False,
+    return {
+        "email": "person@example.com",
+        "clinic_name": "Clinic",
+        "date": "2027-01-05",
+        "time": "09:00",
+        "status": "pending",
+        "active": True,
+        "consulted": False,
+        "cancelled": False,
         **overrides,
-    )
+    }
 
 
-def test_database_injection_and_missing_configuration():
-    app, db = database_app()
+def test_database_injection_and_missing_configuration(tmp_path):
+    app = Flask(__name__)
+    app.config["DATABASE_URL"] = f"sqlite:///{tmp_path / 'contract.sqlite3'}"
+    init_db(app)
     with app.app_context():
-        assert get_db() is db
+        assert get_db() is app.extensions["zentail_db"]
     unconfigured = Flask(__name__)
     init_db(unconfigured)
     with unconfigured.app_context(), pytest.raises(DatabaseUnavailable):
         get_db()
 
 
-def test_migration_preflights_all_records_before_writing():
-    app, db = database_app()
-    db.users.insert_many([{"email": " Person@example.com "}, {"email": "person@example.com"}])
-    result = app.test_cli_runner().invoke(args=["migrate-db"])
-    assert result.exit_code != 0
-    assert db.users.find_one()["email"] == " Person@example.com "
+def test_cli_creates_schema_and_is_idempotent(app, db):
+    runner = app.test_cli_runner()
+    assert runner.invoke(args=["init-db"]).exit_code == 0
+    db.users.insert_one({"email": "person@example.com"})
+    assert runner.invoke(args=["init-db"]).exit_code == 0
+    assert db.users.count_documents({"email": "person@example.com"}) == 1
 
 
-def test_cli_dry_run_normalizes_legacy_dates_without_writing():
-    app, db = database_app()
-    db.users.insert_one({"email": " PERSON@example.com "})
-    db.appointments.insert_one(
-        {
-            "email": " PERSON@example.com ",
-            "clinic_name": " Clinic ",
-            "datetime": datetime(2027, 1, 5, 9),
-            "status": "Cancelled",
-        }
-    )
-    result = app.test_cli_runner().invoke(args=["migrate-db", "--dry-run"])
-    assert result.exit_code == 0, result.output
-    assert "2 record(s) would be normalized" in result.output
-    assert db.users.find_one()["email"] == " PERSON@example.com "
-    result = app.test_cli_runner().invoke(args=["migrate-db"])
-    assert result.exit_code == 0, result.output
-    record = db.appointments.find_one()
-    assert record["email"] == "person@example.com"
-    assert (record["date"], record["time"]) == ("2027-01-05", "09:00")
-    assert record["status"] == "cancelled" and record["active"] is False
-    assert not migration_plan(db)
-    assert app.test_cli_runner().invoke(args=["init-db"]).exit_code == 0
+def test_user_email_uniqueness_is_case_insensitive(db):
+    db.users.insert_one({"email": "person@example.com"})
+    with pytest.raises(DuplicateKeyError):
+        db.users.insert_one({"email": "PERSON@example.com"})
 
 
-def test_index_prevents_same_user_double_booking_but_allows_other_users():
-    _, db = database_app()
-    ensure_indexes(db)
+def test_index_prevents_same_user_double_booking_but_allows_other_users(db):
     db.appointments.insert_one(appointment())
     with pytest.raises(DuplicateKeyError):
         db.appointments.insert_one(appointment())
-    other = appointment()
-    other["email"] = "other@example.com"
-    db.appointments.insert_one(other)
-    cancelled = appointment()
-    cancelled.update(status="cancelled", active=False, cancelled=True)
-    db.appointments.insert_one(cancelled)
+    db.appointments.insert_one(appointment(email="other@example.com"))
+    db.appointments.insert_one(appointment(status="cancelled", active=False, cancelled=True))
 
 
-def test_duplicate_legacy_active_slots_fail_preflight():
-    _, db = database_app()
-    first = appointment()
-    second = appointment()
-    second["time"] = "09:00 AM"
-    db.appointments.insert_many([first, second])
-    with pytest.raises(ValueError, match="Duplicate active appointments"):
-        migration_plan(db)
+def test_generated_ids_are_canonical_uuids(db):
+    identifier = db.products.insert_one({"name": "Food"}).inserted_id
+    assert identifier == str(UUID(identifier))
+    assert db.products.find_one({"_id": identifier})["name"] == "Food"
 
 
-def test_legacy_numeric_ids_and_digit_only_objectids():
-    assert parse_document_id("42") == 42
-    assert parse_document_id("123456789012345678901234") == ObjectId("123456789012345678901234")
+def test_legacy_numeric_ids_and_uuids():
+    identifier = str(uuid4())
+    assert parse_document_id(identifier) == identifier
+    assert parse_document_id("42") == "42"
     for invalid in (True, {}, [], None, "invalid", "-1", -1, 2**64, str(2**64)):
         with pytest.raises(ValueError):
             parse_document_id(invalid)
 
 
 def test_serialization_does_not_mutate_documents():
-    oid = ObjectId()
-    document = {"_id": oid, "created_at": datetime(2027, 1, 5), "nested": [oid]}
+    identifier = uuid4()
+    document = {"_id": identifier, "created_at": datetime(2027, 1, 5), "nested": [identifier]}
     serialized = serialize_document(document)
-    assert serialized["_id"] == str(oid)
+    assert serialized["_id"] == str(identifier)
     assert serialized["created_at"] == datetime(2027, 1, 5, tzinfo=timezone.utc).isoformat()
-    assert serialized["nested"] == [str(oid)]
-    assert document["_id"] is oid
+    assert serialized["nested"] == [str(identifier)]
+    assert document["_id"] is identifier
 
 
-def test_consultation_does_not_silently_complete_legacy_booking():
-    _, db = database_app()
-    record = appointment()
-    record.update(status="confirmed", consulted=True)
-    db.appointments.insert_one(record)
-    assert migration_plan(db) == []
+@pytest.mark.skipif(not os.getenv("TEST_POSTGRES_URL"), reason="isolated PostgreSQL URL not supplied")
+def test_postgres_ddl_and_partial_unique_constraint():
+    """Run only against an explicitly supplied disposable test database."""
+    from sqlalchemy import create_engine, inspect, text
+    from sqlalchemy.engine import make_url
+
+    url = os.environ["TEST_POSTGRES_URL"]
+    parsed = make_url(url)
+    assert parsed.get_backend_name() == "postgresql"
+    assert parsed.database == "zentail", "Expected the disposable zentail test database"
+    engine = create_engine(url)
+    try:
+        metadata.create_all(engine)
+        assert {"users", "appointments", "products"}.issubset(inspect(engine).get_table_names())
+        with engine.connect() as conn:
+            indexes = conn.execute(text("SELECT indexdef FROM pg_indexes WHERE tablename = 'appointments'"))
+            assert any("WHERE (active IS TRUE)" in row[0] for row in indexes)
+    finally:
+        engine.dispose()

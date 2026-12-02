@@ -1,20 +1,335 @@
-"""Application-scoped Mongo access and explicit, non-destructive schema setup.
+"""SQLAlchemy-backed persistence with a small document-style route adapter."""
 
-Run ``flask migrate-db`` on a backed-up database before ``flask init-db``.
-No connection checks or database writes happen during application import.
-"""
+from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from uuid import uuid4
 
 import click
 from flask import current_app
 from flask.cli import with_appcontext
-from pymongo import ASCENDING, MongoClient
-from pymongo.errors import PyMongoError
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    Index,
+    MetaData,
+    String,
+    Table,
+    Text,
+    and_,
+    create_engine,
+    func,
+    select,
+    true,
+)
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.pool import StaticPool
 
 
-class DatabaseUnavailable(PyMongoError):
+class DatabaseError(Exception):
+    """A persistence operation failed."""
+
+
+class DatabaseUnavailable(DatabaseError):
     pass
+
+
+class DuplicateKeyError(DatabaseError):
+    pass
+
+
+metadata = MetaData()
+
+
+def _table(name, fields):
+    return Table(
+        name,
+        metadata,
+        Column("id", String(36), primary_key=True),
+        *(Column(field, kind) for field, kind in fields.items()),
+        Column("extra", JSON, nullable=False, default=dict),
+    )
+
+
+users = _table(
+    "users",
+    {
+        "email": String(254),
+        "name": String(100),
+        "role": String(20),
+        "password_hash": Text,
+        "firebase_uid": String(256),
+        "disabled": Boolean,
+        "created_at": DateTime(timezone=True),
+    },
+)
+products = _table(
+    "products",
+    {
+        "name": String(200),
+        "category": String(200),
+        "type": String(200),
+        "brand": String(200),
+        "unit": String(200),
+        "price": Float,
+        "quantity": Float,
+        "image": Text,
+        "created_at": DateTime(timezone=True),
+    },
+)
+breeds = _table(
+    "breeds",
+    {
+        "name": String(200),
+        "species": String(200),
+        "purpose": String(200),
+        "lifespan": String(200),
+        "about": Text,
+        "image": Text,
+        "created_at": DateTime(timezone=True),
+    },
+)
+appointments = _table(
+    "appointments",
+    {
+        "email": String(254),
+        "clinic_name": String(200),
+        "date": String(10),
+        "time": String(5),
+        "status": String(20),
+        "active": Boolean,
+        "cancelled": Boolean,
+        "consulted": Boolean,
+        "owner_name": String(200),
+        "pet_name": String(200),
+        "pet_type": String(200),
+        "breed": String(200),
+        "contact": String(40),
+        "reason": Text,
+        "cancel_reason": Text,
+        "created_at": DateTime(timezone=True),
+        "updated_at": DateTime(timezone=True),
+        "confirmed_at": DateTime(timezone=True),
+        "completed_at": DateTime(timezone=True),
+    },
+)
+analytics_visits = _table(
+    "analytics_visits",
+    {
+        "page": String(500),
+        "timestamp": DateTime(timezone=True),
+    },
+)
+analytics_events = _table(
+    "analytics_events",
+    {
+        "event_type": String(200),
+        "label": String(200),
+        "page": String(200),
+        "timestamp": DateTime(timezone=True),
+    },
+)
+# Preserve legacy operational records even though current routes no longer query them.
+vet_locations = _table("vet_locations", {})
+counters = _table("counters", {})
+Index("user_email_unique", func.lower(users.c.email), unique=True)
+Index(
+    "active_user_slot_unique",
+    appointments.c.email,
+    appointments.c.clinic_name,
+    appointments.c.date,
+    appointments.c.time,
+    unique=True,
+    postgresql_where=appointments.c.active.is_(True),
+    sqlite_where=appointments.c.active.is_(True),
+)
+Index("appointments_email_created_at", appointments.c.email, appointments.c.created_at)
+Index("breeds_name", breeds.c.name)
+Index("visits_timestamp", analytics_visits.c.timestamp)
+Index("events_timestamp", analytics_events.c.timestamp)
+TABLES = {table.name: table for table in metadata.tables.values()}
+
+
+def _db_error(exc):
+    if isinstance(exc, IntegrityError):
+        raise DuplicateKeyError("A unique constraint was violated") from exc
+    raise DatabaseError("Database operation failed") from exc
+
+
+def _document(row):
+    values = dict(row._mapping)
+    extra = values.pop("extra") or {}
+    values["_id"] = values.pop("id")
+    for key, value in values.items():
+        if isinstance(value, datetime) and value.tzinfo is None:
+            values[key] = value.replace(tzinfo=timezone.utc)
+    return {**{k: v for k, v in values.items() if v is not None}, **extra}
+
+
+def _values(table, doc):
+    known = set(table.c.keys()) - {"id", "extra"}
+    values = {key: value for key, value in doc.items() if key in known}
+    if table.name in {"users", "appointments"} and isinstance(values.get("email"), str):
+        values["email"] = values["email"].strip().lower()
+    values["extra"] = {key: value for key, value in doc.items() if key not in known | {"_id"}}
+    return values
+
+
+def _where(table, query):
+    clauses = []
+    for key, expected in (query or {}).items():
+        column = table.c.get("id" if key == "_id" else key)
+        if column is None:
+            raise ValueError(f"Unsupported query field: {key}")
+        if isinstance(expected, dict):
+            for op, value in expected.items():
+                if op == "$ne":
+                    clauses.append(column.is_distinct_from(value))
+                elif op == "$gte":
+                    clauses.append(column >= value)
+                else:
+                    raise ValueError(f"Unsupported query operator: {op}")
+        elif expected is None:
+            clauses.append(column.is_(None))
+        else:
+            clauses.append(column == expected)
+    return and_(*clauses) if clauses else true()
+
+
+class Cursor:
+    def __init__(self, docs):
+        self.docs = docs
+
+    def sort(self, key, direction=1):
+        self.docs.sort(key=lambda doc: (doc.get(key) is None, doc.get(key)), reverse=direction < 0)
+        return self
+
+    def __iter__(self):
+        return iter(self.docs)
+
+
+class Collection:
+    def __init__(self, engine, table):
+        self.engine, self.table = engine, table
+
+    def find(self, query=None):
+        try:
+            with self.engine.connect() as conn:
+                docs = [
+                    _document(row)
+                    for row in conn.execute(select(self.table).where(_where(self.table, query)))
+                ]
+            return Cursor(docs)
+        except SQLAlchemyError as exc:
+            _db_error(exc)
+
+    def find_one(self, query=None):
+        return next(iter(self.find(query)), None)
+
+    def count_documents(self, query):
+        try:
+            with self.engine.connect() as conn:
+                return conn.execute(
+                    select(func.count()).select_from(self.table).where(_where(self.table, query))
+                ).scalar_one()
+        except SQLAlchemyError as exc:
+            _db_error(exc)
+
+    def insert_one(self, doc):
+        identifier = str(doc.get("_id") or uuid4())
+        values = _values(self.table, doc)
+        values["id"] = identifier
+        try:
+            with self.engine.begin() as conn:
+                conn.execute(self.table.insert().values(**values))
+        except SQLAlchemyError as exc:
+            _db_error(exc)
+        doc["_id"] = identifier
+        return SimpleNamespace(inserted_id=identifier)
+
+    def update_one(self, query, update):
+        if set(update) != {"$set"}:
+            raise ValueError("Only $set updates are supported")
+        patch = update["$set"]
+        try:
+            with self.engine.begin() as conn:
+                row = conn.execute(
+                    select(self.table).where(_where(self.table, query)).limit(1)
+                ).first()
+                if row is None:
+                    return SimpleNamespace(matched_count=0, modified_count=0)
+                before = _document(row)
+                values = _values(self.table, {**before, **patch})
+                result = conn.execute(
+                    self.table.update()
+                    .where(and_(self.table.c.id == before["_id"], _where(self.table, query)))
+                    .values(**values)
+                )
+                return SimpleNamespace(
+                    matched_count=result.rowcount, modified_count=result.rowcount
+                )
+        except SQLAlchemyError as exc:
+            _db_error(exc)
+
+    def delete_one(self, query):
+        try:
+            with self.engine.begin() as conn:
+                row = conn.execute(
+                    select(self.table.c.id).where(_where(self.table, query)).limit(1)
+                ).first()
+                if row is None:
+                    return SimpleNamespace(deleted_count=0)
+                result = conn.execute(self.table.delete().where(self.table.c.id == row.id))
+                return SimpleNamespace(deleted_count=result.rowcount)
+        except SQLAlchemyError as exc:
+            _db_error(exc)
+
+    def aggregate(self, pipeline):
+        if not pipeline or "$group" not in pipeline[0]:
+            raise ValueError("Aggregation must begin with $group")
+        group = pipeline[0]["$group"]
+        if group.get("count") != {"$sum": 1}:
+            raise ValueError("Unsupported aggregation accumulator")
+        key_spec = group["_id"]
+        names = list(key_spec) if isinstance(key_spec, dict) else None
+        paths = list(key_spec.values()) if names else [key_spec]
+        if any(not isinstance(path, str) or not path.startswith("$") for path in paths):
+            raise ValueError("Unsupported aggregation key")
+        columns = [self.table.c[path[1:]] for path in paths]
+        query = select(*columns, func.count().label("count")).group_by(*columns)
+        for stage in pipeline[1:]:
+            if "$sort" in stage:
+                field, direction = next(iter(stage["$sort"].items()))
+                if field != "count":
+                    raise ValueError("Unsupported aggregation sort")
+                query = query.order_by(func.count().desc() if direction < 0 else func.count().asc())
+            elif "$limit" in stage:
+                query = query.limit(stage["$limit"])
+            else:
+                raise ValueError("Unsupported aggregation stage")
+        try:
+            with self.engine.connect() as conn:
+                rows = conn.execute(query).all()
+        except SQLAlchemyError as exc:
+            _db_error(exc)
+        return [
+            {"_id": dict(zip(names, row[: len(columns)])) if names else row[0], "count": row[-1]}
+            for row in rows
+        ]
+
+
+class Database:
+    def __init__(self, engine):
+        self.engine = engine
+        for name, table in TABLES.items():
+            setattr(self, name, Collection(engine, table))
+
+    def __getitem__(self, name):
+        return getattr(self, name)
 
 
 def get_db():
@@ -25,139 +340,24 @@ def get_db():
 
 
 def init_db(app):
-    database = app.config.get("DATABASE")
-    if database is None and app.config.get("MONGO_URI"):
-        client = MongoClient(
-            app.config["MONGO_URI"],
-            connect=False,
-            tz_aware=True,
-            serverSelectionTimeoutMS=app.config.get("MONGO_TIMEOUT_MS", 5000),
-        )
-        app.extensions["zentail_mongo_client"] = client
-        database = client[app.config.get("MONGO_DB_NAME", "zentail_products_db")]
-    app.extensions["zentail_db"] = database
+    url = app.config.get("DATABASE_URL") or app.config.get("DATABASE")
+    if url:
+        if not isinstance(url, str):
+            raise ValueError("DATABASE_URL must be a SQLAlchemy URL")
+        options = {"pool_pre_ping": True}
+        if url in ("sqlite://", "sqlite:///:memory:"):
+            options.update(connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        engine = create_engine(url, **options)
+        app.extensions["zentail_db"] = Database(engine)
     app.cli.add_command(init_db_command)
-    app.cli.add_command(migrate_db_command)
-
-
-def _normalise_appointment(doc):
-    status = str(doc.get("status", "pending")).lower()
-    if doc.get("cancelled") or status == "cancelled":
-        status = "cancelled"
-    elif status == "completed":
-        status = "completed"
-    if status not in {"pending", "confirmed", "completed", "cancelled"}:
-        raise ValueError("Unrecognised appointment status; review legacy records")
-    legacy_datetime = doc.get("datetime")
-    raw_time = str(
-        doc.get("time")
-        or (legacy_datetime.strftime("%H:%M") if isinstance(legacy_datetime, datetime) else "")
-    ).strip()
-    for fmt in ("%H:%M", "%I:%M %p"):
-        try:
-            slot_time = datetime.strptime(raw_time, fmt).strftime("%H:%M")
-            break
-        except ValueError:
-            pass
-    else:
-        raise ValueError("Invalid legacy appointment time; review records before migration")
-    raw_date = doc.get("date") or legacy_datetime
-    slot_date = (
-        raw_date.strftime("%Y-%m-%d") if isinstance(raw_date, datetime) else str(raw_date or "")
-    )
-    try:
-        slot_date = datetime.strptime(slot_date, "%Y-%m-%d").strftime("%Y-%m-%d")
-    except ValueError as exc:
-        raise ValueError(
-            "Invalid legacy appointment date; review records before migration"
-        ) from exc
-    email = str(doc.get("email", "")).strip().lower()
-    clinic = str(doc.get("clinic_name", "")).strip()
-    if not email or not clinic:
-        raise ValueError("Missing legacy appointment email or clinic")
-    return {
-        "email": email,
-        "clinic_name": clinic,
-        "date": slot_date,
-        "time": slot_time,
-        "status": status,
-        "active": status in {"pending", "confirmed"},
-        "consulted": status == "completed"
-        or (status == "confirmed" and doc.get("consulted") is True),
-        "cancelled": status == "cancelled",
-    }
-
-
-def migration_plan(database):
-    """Preflight the entire migration before writing; never merge/delete records."""
-    updates, emails, slots = [], set(), set()
-    for doc in database.users.find():
-        email = str(doc.get("email", "")).strip().lower()
-        if not email or email in emails:
-            raise ValueError("Missing or duplicate normalized user emails; resolve manually")
-        emails.add(email)
-        if doc.get("email") != email:
-            updates.append(("users", doc["_id"], {"email": email}))
-    for doc in database.appointments.find():
-        patch = _normalise_appointment(doc)
-        if patch["active"]:
-            key = tuple(patch[field] for field in ("email", "clinic_name", "date", "time"))
-            if key in slots:
-                raise ValueError(
-                    "Duplicate active appointments for one user and slot; resolve manually"
-                )
-            slots.add(key)
-        if any(doc.get(key) != value for key, value in patch.items()):
-            updates.append(("appointments", doc["_id"], patch))
-    return updates
-
-
-def ensure_indexes(database):
-    if migration_plan(database):
-        raise ValueError("Legacy normalization required: run flask migrate-db first")
-    database.users.create_index("email", unique=True, name="user_email_unique")
-    database.appointments.create_index(
-        [(field, ASCENDING) for field in ("email", "clinic_name", "date", "time")],
-        unique=True,
-        partialFilterExpression={"active": True},
-        name="active_user_slot_unique",
-    )
-    database.appointments.create_index([("email", ASCENDING), ("created_at", -1)])
-    database.breeds.create_index("name")
-    database.analytics_visits.create_index("timestamp")
-    database.analytics_events.create_index("timestamp")
 
 
 @click.command("init-db")
 @with_appcontext
 def init_db_command():
-    """Preflight existing data and create indexes. Run with application writes paused."""
+    """Create relational tables and indexes (no destructive migration)."""
     try:
-        ensure_indexes(get_db())
-    except (ValueError, PyMongoError) as exc:
-        raise click.ClickException(
-            "Database initialization failed; check connectivity and legacy data. "
-            + (str(exc) if isinstance(exc, ValueError) else "")
-        ) from exc
-    click.echo("Database indexes are ready.")
-
-
-@click.command("migrate-db")
-@click.option("--dry-run", is_flag=True, help="Preflight and report changes without writing.")
-@with_appcontext
-def migrate_db_command(dry_run):
-    """Normalize legacy data without deleting records. Back up and pause writes first."""
-    try:
-        database = get_db()
-        updates = migration_plan(database)
-        if not dry_run:
-            for collection, identifier, patch in updates:
-                database[collection].update_one({"_id": identifier}, {"$set": patch})
-        click.echo(
-            f"{len(updates)} record(s) {'would be normalized' if dry_run else 'normalized'}."
-        )
-    except (ValueError, PyMongoError) as exc:
-        raise click.ClickException(
-            "Migration failed; check connectivity and legacy data. "
-            + (str(exc) if isinstance(exc, ValueError) else "")
-        ) from exc
+        metadata.create_all(get_db().engine)
+    except SQLAlchemyError as exc:
+        raise click.ClickException("Database schema initialization failed") from exc
+    click.echo("Database schema is ready.")

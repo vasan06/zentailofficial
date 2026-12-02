@@ -6,10 +6,9 @@ from datetime import datetime, timezone
 import bcrypt
 import click
 from flask import Blueprint, current_app, jsonify, request, session
-from pymongo.errors import DuplicateKeyError, PyMongoError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..database import get_db
+from ..database import DatabaseError, DuplicateKeyError, get_db
 from ..security import csrf_token, current_user, limiter
 
 bp = Blueprint("auth", __name__, cli_group=None)
@@ -173,7 +172,7 @@ def set_admin(email, revoke):
             {"email": normalized, "disabled": {"$ne": True}},
             {"$set": {"role": "user" if revoke else "admin"}},
         )
-    except PyMongoError as exc:
+    except DatabaseError as exc:
         raise click.ClickException(
             "Could not update the account. Check database configuration."
         ) from exc
