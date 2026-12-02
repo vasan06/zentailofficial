@@ -341,6 +341,15 @@ def get_db():
 
 def init_db(app):
     url = app.config.get("DATABASE_URL") or app.config.get("DATABASE")
+    local_fallback = not url and app.config.get("LOCAL_DEVELOPMENT")
+    if local_fallback:
+        from pathlib import Path
+
+        local_path = Path(
+            app.config.get("LOCAL_DB_PATH") or Path(app.instance_path) / "zentail-dev.sqlite3"
+        )
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        url = f"sqlite:///{local_path}"
     if url:
         if not isinstance(url, str):
             raise ValueError("DATABASE_URL must be a SQLAlchemy URL")
@@ -349,6 +358,12 @@ def init_db(app):
             options.update(connect_args={"check_same_thread": False}, poolclass=StaticPool)
         engine = create_engine(url, **options)
         app.extensions["zentail_db"] = Database(engine)
+        if local_fallback:
+            metadata.create_all(engine)
+            app.logger.warning(
+                "Using local SQLite database at %s; configure DATABASE_URL for PostgreSQL",
+                local_path,
+            )
     app.cli.add_command(init_db_command)
 
 

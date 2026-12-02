@@ -90,7 +90,9 @@ def test_serialization_does_not_mutate_documents():
     assert document["_id"] is identifier
 
 
-@pytest.mark.skipif(not os.getenv("TEST_POSTGRES_URL"), reason="isolated PostgreSQL URL not supplied")
+@pytest.mark.skipif(
+    not os.getenv("TEST_POSTGRES_URL"), reason="isolated PostgreSQL URL not supplied"
+)
 def test_postgres_ddl_and_partial_unique_constraint():
     """Run only against an explicitly supplied disposable test database."""
     from sqlalchemy import create_engine, inspect, text
@@ -105,7 +107,46 @@ def test_postgres_ddl_and_partial_unique_constraint():
         metadata.create_all(engine)
         assert {"users", "appointments", "products"}.issubset(inspect(engine).get_table_names())
         with engine.connect() as conn:
-            indexes = conn.execute(text("SELECT indexdef FROM pg_indexes WHERE tablename = 'appointments'"))
+            indexes = conn.execute(
+                text("SELECT indexdef FROM pg_indexes WHERE tablename = 'appointments'")
+            )
             assert any("WHERE (active IS TRUE)" in row[0] for row in indexes)
     finally:
         engine.dispose()
+
+
+def test_local_development_creates_database_and_can_register(tmp_path):
+    from zentail import create_app
+
+    app = create_app(
+        {
+            "TESTING": True,
+            "SECRET_KEY": "test-only",
+            "DATABASE_URL": None,
+            "LOCAL_DEVELOPMENT": True,
+            "LOCAL_DB_PATH": str(tmp_path / "local.sqlite3"),
+            "SESSION_COOKIE_SECURE": False,
+            "RATELIMIT_ENABLED": False,
+        }
+    )
+    client = app.test_client()
+    token = client.get("/api/auth/csrf").get_json()["csrf_token"]
+    response = client.post(
+        "/api/user/register",
+        headers={"X-CSRF-Token": token},
+        json={
+            "name": "Local User",
+            "email": "local@example.com",
+            "password": "StrongPass123!",
+        },
+    )
+    assert response.status_code == 201
+    assert (tmp_path / "local.sqlite3").exists()
+    assert app.extensions["zentail_db"].users.find_one({"email": "local@example.com"})
+
+
+def test_production_requires_postgresql_url():
+    from zentail import create_app
+
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        create_app({"SECRET_KEY": "test-only", "DATABASE_URL": None, "LOCAL_DEVELOPMENT": False})
