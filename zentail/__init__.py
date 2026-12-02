@@ -47,6 +47,12 @@ def create_app(config=None):
     from .database import DatabaseError, DuplicateKeyError, init_db
     from .security import init_security
 
+    if (
+        not app.config.get("DATABASE_URL")
+        and not app.config.get("DATABASE")
+        and not app.config.get("LOCAL_DEVELOPMENT")
+    ):
+        raise RuntimeError("Set DATABASE_URL for PostgreSQL in production")
     init_db(app)
     from .mongo_import import import_mongo_command
 
