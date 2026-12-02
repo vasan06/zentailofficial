@@ -1,0 +1,148 @@
+.auth-success {
+  color: #c4ffd1;
+  padding: 12px;
+}
+.account-roll.account-open .logout-btn {
+  opacity: 1;
+  pointer-events: auto;
+  width: 130px;
+}
+.empty-state {
+  padding: 40px;
+  text-align: center;
+}
+.public-breed-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  max-height: 90vh;
+  overflow: auto;
+}
+.public-breed-dialog::backdrop,
+dialog.vet-appt-popup-card::backdrop {
+  background: #0009;
+}
+.breed-card {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+.vet-appt-popup-card {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+}
+#appointment-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.appt-card {
+  border: 1px solid #dcccdc;
+  border-radius: 16px;
+  padding: 20px;
+}
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 16px;
+  background: #efe3bd;
+  margin-bottom: 10px;
+}
+.status-confirmed,
+.status-completed {
+  background: #cee9d8;
+  color: #185f35;
+}
+.status-cancelled {
+  background: #f6d7dc;
+  color: #8d2539;
+}
+.public-assistant {
+  position: fixed;
+  bottom: 85px;
+  right: 20px;
+  width: min(360px, calc(100vw - 40px));
+  background: white;
+  color: #333;
+  box-shadow: 0 8px 35px #0003;
+  border-radius: 14px;
+  z-index: 3000;
+  overflow: hidden;
+}
+.public-assistant-heading {
+  padding: 15px;
+  background: #bb6a7f;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+}
+.public-assistant-messages {
+  max-height: 300px;
+  overflow: auto;
+  padding: 15px;
+}
+.public-assistant-messages p {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.public-assistant form {
+  display: flex;
+}
+.public-assistant input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px;
+}
+.public-assistant button {
+  cursor: pointer;
+  padding: 8px;
+}
+.clinic-map-marker {
+  font-size: 26px;
+}
+.product-marketplaces {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+@media (max-width: 600px) {
+  .map-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+  #map {
+    height: 440px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html,
+body {
+  user-select: auto;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.clinic-suggestions button {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  width: 100%;
+  cursor: pointer;
+}

@@ -1,17 +1,10 @@
-# Web Framework
-Flask
-gunicorn
-# Database Connection (Covers pymongo, MongoClient, ReturnDocument, ObjectId)
-pymongo
-dnspython
-
-# Security (Covers Bcrypt)
-flask-bcrypt
-werkzeug
-
-# Automation (Covers Mail and Message)
-flask-mail
-
-# Environment management
-
-python-dotenv
+Flask>=3.1.3,<4
+gunicorn>=23,<24
+pymongo>=4.11,<5
+dnspython>=2.7,<3
+Werkzeug>=3.1.6,<4
+python-dotenv>=1.0,<2
+bcrypt>=4,<6
+Flask-Limiter[redis]>=3.8,<5
+Flask-Mail>=0.10,<1
+Pillow>=13.0.0,<14
