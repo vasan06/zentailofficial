@@ -4,22 +4,21 @@ ZenTail is a veterinary clinic web application built with **React + Vite**, **Fl
 
 ## Local setup
 
-Requires Python 3.12+, Node.js 22.12+ (24 recommended), and PostgreSQL.
+Requires Python 3.12+ and Node.js 22.12+ (24 recommended). Local `python app.py` or `flask --app app run` uses a SQLite database under `instance/` automatically when `DATABASE_URL` is unset. Production uses PostgreSQL and requires `DATABASE_URL`.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Set a unique SECRET_KEY and your own DATABASE_URL in .env.
+# Set a unique SECRET_KEY in .env. Leave DATABASE_URL unset for local SQLite.
 # For local HTTP only, set SESSION_COOKIE_SECURE=false.
 npm ci --prefix frontend
 npm run build --prefix frontend
-flask --app app init-db
 flask --app app run --port 5000
 ```
 
-For a new PostgreSQL database, set `DATABASE_URL` and run `flask --app app init-db` to create the schema. To move existing MongoDB records, install `requirements-migration.txt`, back up both databases, set `MONGO_SOURCE_URI` and `MONGO_SOURCE_DB`, then run `flask --app app import-mongo --dry-run` followed by `flask --app app import-mongo`. The target must be empty. Verify account, booking, catalog and analytics counts before retiring MongoDB. Keep both backups until verified.
+For production PostgreSQL, set `DATABASE_URL` and run `flask --app app init-db` to create the schema. The local SQLite database is only for development and is not migrated automatically. To move existing MongoDB records, install `requirements-migration.txt`, back up both databases, set `MONGO_SOURCE_URI` and `MONGO_SOURCE_DB`, then run `flask --app app import-mongo --dry-run` followed by `flask --app app import-mongo`. The target must be empty. Verify account, booking, catalog and analytics counts before retiring MongoDB. Keep both backups until verified.
 
 During frontend development run Flask on port 5000 and `npm run dev --prefix frontend` in another terminal. Vite proxies API requests to Flask; the production build is served by Flask directly.
 
