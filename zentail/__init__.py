@@ -6,7 +6,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify
-from pymongo.errors import DuplicateKeyError, PyMongoError
 from werkzeug.exceptions import HTTPException
 
 
@@ -16,9 +15,7 @@ def create_app(config=None):
     app = Flask(__name__, static_folder=str(root / "static"), static_url_path="/static")
     app.config.from_mapping(
         SECRET_KEY=os.getenv("SECRET_KEY"),
-        MONGO_URI=os.getenv("MONGO_URI"),
-        MONGO_DB_NAME=os.getenv("MONGO_DB_NAME", "zentail_products_db"),
-        MONGO_TIMEOUT_MS=5000,
+        DATABASE_URL=os.getenv("DATABASE_URL"),
         CLINIC_TIMEZONE=os.getenv("CLINIC_TIMEZONE", "Asia/Kolkata"),
         MAX_CONTENT_LENGTH=6 * 1024 * 1024,
         UPLOAD_FOLDER=os.getenv("UPLOAD_FOLDER", str(root / "static" / "uploads")),
@@ -47,10 +44,13 @@ def create_app(config=None):
     from zoneinfo import ZoneInfo
 
     ZoneInfo(app.config["CLINIC_TIMEZONE"])
-    from .database import init_db
+    from .database import DatabaseError, DuplicateKeyError, init_db
     from .security import init_security
 
     init_db(app)
+    from .mongo_import import import_mongo_command
+
+    app.cli.add_command(import_mongo_command)
     init_security(app)
     if app.config["MAIL_SERVER"]:
         from flask_mail import Mail
@@ -74,7 +74,7 @@ def create_app(config=None):
     def duplicate_error(error):
         return jsonify(error="This record conflicts with an existing record"), 409
 
-    @app.errorhandler(PyMongoError)
+    @app.errorhandler(DatabaseError)
     def database_error(error):
         app.logger.warning("Database operation unavailable: %s", type(error).__name__)
         return jsonify(error="Service temporarily unavailable. Please try again later."), 503

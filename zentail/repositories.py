@@ -1,33 +1,32 @@
-"""Shared BSON boundary helpers; legacy numeric product IDs remain supported."""
+"""JSON boundary helpers for PostgreSQL records and legacy numeric IDs."""
 
+import re
 from datetime import date, datetime, timezone
-
-from bson import ObjectId
+from uuid import UUID
 
 
 def parse_document_id(value):
-    if isinstance(value, ObjectId):
-        return value
-    if isinstance(value, int) and not isinstance(value, bool):
-        if 0 <= value <= 2**63 - 1:
-            return value
+    if isinstance(value, bool):
         raise ValueError("Invalid document ID")
+    if isinstance(value, int):
+        value = str(value)
     if not isinstance(value, str):
         raise ValueError("Invalid document ID")
     value = value.strip()
-    # ObjectIds consisting solely of digits must not become integer IDs.
-    if ObjectId.is_valid(value):
-        return ObjectId(value)
-    if value.isascii() and value.isdecimal() and len(value) <= 19:
-        identifier = int(value)
-        if identifier <= 2**63 - 1:
-            return identifier
+    try:
+        return str(UUID(value))
+    except ValueError:
+        pass
+    if re.fullmatch(r"[0-9a-fA-F]{24}", value):
+        return value.lower()
+    if value.isascii() and value.isdecimal() and len(value) <= 19 and int(value) <= 2**63 - 1:
+        return value
     raise ValueError("Invalid document ID")
 
 
 def serialize_document(value):
-    """Copy values into JSON-safe data without mutating database documents."""
-    if isinstance(value, ObjectId):
+    """Copy values into JSON-safe data without mutating database records."""
+    if isinstance(value, UUID):
         return str(value)
     if isinstance(value, datetime):
         if value.tzinfo is None:

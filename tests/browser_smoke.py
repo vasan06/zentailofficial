@@ -1,4 +1,4 @@
-"""Real-browser smoke against an ephemeral, in-memory database.
+"""Real-browser smoke against an ephemeral SQLite database.
 
 Build frontend first; run: PLAYWRIGHT_BROWSERS_PATH=/workspace/work/playwright \
 .venv/bin/python tests/browser_smoke.py
@@ -9,15 +9,15 @@ import sys
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import mongomock
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.security import generate_password_hash
 from werkzeug.serving import make_server
 
 from zentail import create_app
-from zentail.database import ensure_indexes
+from zentail.database import metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "work/browser-smoke"
@@ -25,12 +25,10 @@ OUT = ROOT / "work/browser-smoke"
 
 def run():
     OUT.mkdir(parents=True, exist_ok=True)
-    db = mongomock.MongoClient(tz_aware=True).smoke
     app = create_app(
         {
             "TESTING": True,
-            "DATABASE": db,
-            "MONGO_URI": "",
+            "DATABASE_URL": f"sqlite:///{OUT / f'smoke-{uuid4()}.sqlite3'}",
             "SECRET_KEY": "isolated-browser-fixture-only",
             "SESSION_COOKIE_SECURE": False,
             "RATELIMIT_ENABLED": False,
@@ -40,7 +38,8 @@ def run():
             "UPLOAD_FOLDER": str(OUT / "uploads"),
         }
     )
-    ensure_indexes(db)
+    db = app.extensions["zentail_db"]
+    metadata.create_all(db.engine)
     for role in ("user", "admin"):
         db.users.insert_one(
             {

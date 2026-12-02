@@ -1,6 +1,6 @@
 from io import BytesIO
+from uuid import uuid4
 
-from bson import ObjectId
 from conftest import csrf
 
 
@@ -20,13 +20,13 @@ def product(**updates):
 
 
 def test_numeric_and_objectid_products_can_be_read(client, db):
-    for identifier in [17, ObjectId()]:
+    for identifier in [17, uuid4()]:
         db.products.insert_one({"_id": identifier, **product()})
         response = client.get(f"/api/products/{identifier}")
         assert response.status_code == 200
         assert "Food" in response.get_data(as_text=True)
     assert client.get("/api/products/not-an-id").status_code == 400
-    assert client.get(f"/api/products/{ObjectId()}").status_code == 404
+    assert client.get(f"/api/products/{uuid4()}").status_code == 404
 
 
 def test_product_validation_and_safe_urls(client, db, admin_headers):

@@ -4,9 +4,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, redirect, send_from_directory
-from pymongo.errors import PyMongoError
 
-from zentail.database import get_db
+from zentail.database import DatabaseError, get_db
 from zentail.security import current_user
 
 bp = Blueprint("pages", __name__)
@@ -76,7 +75,7 @@ def init_page_tracking(app):
                 get_db().analytics_visits.insert_one(
                     {"page": request.path, "timestamp": datetime.now(timezone.utc)}
                 )
-            except PyMongoError:
+            except DatabaseError:
                 app.logger.warning("Page analytics unavailable")
         return response
 

@@ -1,17 +1,17 @@
 # ZenTail
 
-ZenTail is a veterinary clinic web application built with **React + Vite**, **Flask**, and **MongoDB**. Public pages retain the existing visual identity. The administrative workspace manages appointments, products, breeds and aggregate activity.
+ZenTail is a veterinary clinic web application built with **React + Vite**, **Flask**, and **PostgreSQL**. Public pages retain the existing visual identity. The administrative workspace manages appointments, products, breeds and aggregate activity.
 
 ## Local setup
 
-Requires Python 3.12+, Node.js 22.12+ (24 recommended), and MongoDB.
+Requires Python 3.12+, Node.js 22.12+ (24 recommended), and PostgreSQL.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Set a unique SECRET_KEY and your own MONGO_URI in .env.
+# Set a unique SECRET_KEY and your own DATABASE_URL in .env.
 # For local HTTP only, set SESSION_COOKIE_SECURE=false.
 npm ci --prefix frontend
 npm run build --prefix frontend
@@ -19,7 +19,7 @@ flask --app app init-db
 flask --app app run --port 5000
 ```
 
-For an existing database, back it up and pause writes before running `flask --app app migrate-db --dry-run`, `flask --app app migrate-db`, and `flask --app app init-db`. Resolve any reported duplicate emails or bookings against the backup. Rotate database, mail, and session credentials exposed in the original repository before deployment.
+For a new PostgreSQL database, set `DATABASE_URL` and run `flask --app app init-db` to create the schema. To move existing MongoDB records, install `requirements-migration.txt`, back up both databases, set `MONGO_SOURCE_URI` and `MONGO_SOURCE_DB`, then run `flask --app app import-mongo --dry-run` followed by `flask --app app import-mongo`. The target must be empty. Verify account, booking, catalog and analytics counts before retiring MongoDB. Keep both backups until verified.
 
 During frontend development run Flask on port 5000 and `npm run dev --prefix frontend` in another terminal. Vite proxies API requests to Flask; the production build is served by Flask directly.
 
@@ -49,15 +49,15 @@ npm ci --prefix frontend
 npm run build --prefix frontend
 ```
 
-Tests inject an isolated mock MongoDB and never use a production database. CI runs backend tests and the production frontend build. Mock tests do not replace staging checks against your MongoDB deployment, mail provider or external map services.
+Tests use an isolated SQL database and never use a production database. CI runs backend tests and the production frontend build. Isolated tests do not replace staging checks against your PostgreSQL deployment, mail provider or external map services.
 
 ## Operations
 
 - Deploy behind HTTPS with a unique secret, secure cookies and a shared Redis rate-limit store.
-- Back up existing MongoDB data, pause writes, preflight migration, then create indexes.
+- Back up any existing data, create the PostgreSQL schema, and verify imported records before switching traffic.
 - Store uploaded images on persistent storage; they are not committed to Git.
 - Public registration cannot assign roles. Every administrative API checks the current stored role.
 - Optional Firebase sign-in requires server token verification and explicit account linking; the old raw-email endpoint is no longer trusted.
 - Booking duplicate protection is per user and slot. Multi-veterinarian capacity scheduling is not modeled.
 
-The v2.0.0 release notes remain attached to the GitHub release. Browser map tiles use fixtures in automated checks; verify live map, mail, and MongoDB integrations in staging.
+The v2.0.0 release notes remain attached to the GitHub release. Browser map tiles use fixtures in automated checks; verify live map, mail, and PostgreSQL integrations in staging.
