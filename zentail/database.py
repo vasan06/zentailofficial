@@ -160,6 +160,13 @@ TABLES = {table.name: table for table in metadata.tables.values()}
 
 # Only the tables above are legacy MongoDB import targets. Keep the studio and
 # its inbox out of that adapter so imports cannot replace editorial records.
+pet_profiles = Table(
+    "pet_profiles",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("owner", String(36), nullable=False, index=True),
+    Column("data", JSON, nullable=False),
+)
 studio_content = Table(
     "studio_content",
     metadata,

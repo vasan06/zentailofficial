@@ -44,7 +44,7 @@ def _verify(stored, password):
 
 def _establish(record):
     session.clear()
-    session["user"] = {"id": str(record["_id"])}
+    session["user"] = {"id": str(record["_id"]), "version": record.get("session_version")}
     session.permanent = True
     user = {
         "id": str(record["_id"]),
@@ -56,7 +56,7 @@ def _establish(record):
         success=True,
         user=user,
         csrf_token=csrf_token(),
-        redirect="/admin" if user["role"] == "admin" else "/home",
+        redirect="/admin" if user["role"] == "admin" else "/account",
     )
 
 

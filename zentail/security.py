@@ -34,7 +34,11 @@ def current_user():
         session.pop("user", None)
         return None
     record = get_db().users.find_one({"_id": identifier})
-    if record and not record.get("disabled", False):
+    if (
+        record
+        and not record.get("disabled", False)
+        and identity.get("version") == record.get("session_version")
+    ):
         g.zentail_user = {
             "id": str(record["_id"]),
             "email": record.get("email", ""),
@@ -99,13 +103,12 @@ def init_security(app):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = "camera=(), microphone=()"
-        # Maps and existing public fonts require these explicit third-party origins.
+        response.headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; "
-            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
-            "img-src 'self' data: blob: https:; connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org; "
-            "frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self'; "
+            "frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; "
+            "frame-ancestors 'none'"
         )
         if request.path.startswith(("/api/", "/admin", "/firebase-login")):
             response.headers["Cache-Control"] = "no-store"
