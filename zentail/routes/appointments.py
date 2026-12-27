@@ -1,5 +1,6 @@
 """Bookings are scoped to the signed-in owner; staff manage explicit states."""
 
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -8,9 +9,10 @@ from werkzeug.exceptions import BadRequest
 
 from zentail.database import DuplicateKeyError, get_db
 from zentail.repositories import serialize_document
-from zentail.security import current_user, require_admin, require_user
+from zentail.security import current_user, limiter, require_admin, require_user
 
 from .catalog import identifier, payload, text
+from .studio import get_clinic
 
 bp = Blueprint("appointments", __name__)
 EMERGENCIES = (
@@ -40,20 +42,29 @@ def normalized(doc):
 @bp.post("/api/appointments")
 @bp.post("/book-slot")
 @require_user
+@limiter.limit("12 per hour")
 def create_appointment():
     data = request.form if request.mimetype == "application/x-www-form-urlencoded" else payload()
+    clinic = get_clinic(data.get("clinic_id"))
+    if not clinic:
+        raise BadRequest("Select a listed clinic before requesting a visit.")
     doc = {
-        key: text(data, key, required=True, limit=2000 if key == "reason" else 200)
-        for key in (
-            "owner_name",
-            "pet_name",
-            "pet_type",
-            "clinic_name",
-            "date",
-            "time",
-            "reason",
-        )
+        "clinic_id": clinic["id"],
+        "clinic_name": clinic["name"],
     }
+    doc.update(
+        {
+            key: text(data, key, required=True, limit=2000 if key == "reason" else 200)
+            for key in (
+                "owner_name",
+                "pet_name",
+                "pet_type",
+                "date",
+                "time",
+                "reason",
+            )
+        }
+    )
     doc["breed"] = text(data, "breed", limit=200)
     doc["contact"] = text(
         {"contact": data.get("contact", data.get("phone", ""))},
@@ -61,21 +72,27 @@ def create_appointment():
         required=True,
         limit=40,
     )
+    if not re.fullmatch(r"\+?[0-9 ().-]+", doc["contact"]) or not (
+        6 <= len(re.sub(r"\D", "", doc["contact"])) <= 15
+    ):
+        raise BadRequest("Enter a valid contact number.")
     try:
         date = datetime.strptime(doc["date"], "%Y-%m-%d").date()
-        if date < datetime.now(ZoneInfo(current_app.config["CLINIC_TIMEZONE"])).date():
-            raise ValueError()
+        now = datetime.now(ZoneInfo(current_app.config["CLINIC_TIMEZONE"]))
         doc["date"] = date.isoformat()
         for fmt in ("%H:%M", "%I:%M %p"):
             try:
-                doc["time"] = datetime.strptime(doc["time"], fmt).strftime("%H:%M")
+                time = datetime.strptime(doc["time"], fmt).time()
+                doc["time"] = time.strftime("%H:%M")
                 break
             except ValueError:
                 continue
         else:
             raise ValueError()
+        if datetime.combine(date, time, tzinfo=now.tzinfo) <= now:
+            raise ValueError()
     except ValueError as exc:
-        raise BadRequest("Choose a valid date today or later and a valid time") from exc
+        raise BadRequest("Choose a future date and time at the clinic") from exc
     doc.update(
         email=current_user()["email"],
         status="pending",
@@ -121,6 +138,27 @@ def appointment(appointment_id):
         query["email"] = user["email"]
     doc = get_db().appointments.find_one(query)
     return jsonify(normalized(doc)) if doc else (jsonify(error="Appointment not found"), 404)
+
+
+@bp.post("/api/appointments/<appointment_id>/cancel")
+@require_user
+def withdraw(appointment_id):
+    # Only withdraw pending requests. A confirmed appointment needs a call to the clinic.
+    result = get_db().appointments.update_one(
+        {"_id": identifier(appointment_id), "email": current_user()["email"], "status": "pending"},
+        {
+            "$set": {
+                "status": "cancelled",
+                "active": False,
+                "cancelled": True,
+                "cancel_reason": "Withdrawn by owner",
+                "updated_at": datetime.now(timezone.utc),
+            }
+        },
+    )
+    if not result.matched_count:
+        return jsonify(error="Pending request not found"), 404
+    return jsonify(success=True)
 
 
 @bp.get("/api/admin/fetch_bookings")
