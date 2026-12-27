@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime, timezone
+from uuid import uuid4
 
 import bcrypt
 import click
@@ -170,7 +171,7 @@ def set_admin(email, revoke):
     try:
         result = get_db().users.update_one(
             {"email": normalized, "disabled": {"$ne": True}},
-            {"$set": {"role": "user" if revoke else "admin"}},
+            {"$set": {"role": "user" if revoke else "admin", "session_version": str(uuid4())}},
         )
     except DatabaseError as exc:
         raise click.ClickException(

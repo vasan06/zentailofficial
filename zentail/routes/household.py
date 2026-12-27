@@ -78,7 +78,10 @@ def accounts():
     fields = users.c.id, users.c.name, users.c.email, users.c.role, users.c.disabled
     with transaction() as conn:
         return jsonify(
-            [dict(row) for row in conn.execute(select(*fields).order_by(users.c.email)).mappings()]
+            [
+                dict(row, role="admin" if row.role == "admin" else "user")
+                for row in conn.execute(select(*fields).order_by(users.c.email)).mappings()
+            ]
         )
 
 
@@ -93,7 +96,7 @@ def moderate(user_id):
     with transaction() as conn:
         # Rotate the session version on every change so enabling access cannot
         # revive old sessions. Check the role again at write time.
-        target = (users.c.id == user_id) & (users.c.role == "user")
+        target = (users.c.id == user_id) & users.c.role.is_distinct_from("admin")
         extra = conn.scalar(select(users.c.extra).where(target).with_for_update())
         if extra is None:
             raise NotFound("Member account not found")

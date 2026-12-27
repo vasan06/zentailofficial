@@ -48,3 +48,27 @@ def test_access_controls_are_revocable_without_exposing_passwords(app, client, d
     assert update(owner, disabled=False).status_code == 200
     assert member.get("/api/pets").status_code == 401
     assert client.get("/api/admin/audit").json[0]["action"] == "enable"
+
+
+def test_cli_role_change_requires_sign_in_again(app, client, db, user_headers):
+    runner = app.test_cli_runner()
+    for args in [[], ["--revoke"]]:
+        assert runner.invoke(args=["set-admin", *args, "owner@example.com"]).exit_code == 0
+        assert client.get("/api/admin/users").status_code == 401
+        authenticate(client, db)
+        assert client.get("/api/admin/users").status_code == (403 if args else 200)
+
+
+def test_legacy_member_roles_and_archive_permissions(client, db):
+    member = db.users.insert_one({"email": "old@example.test", "name": "Sam"}).inserted_id
+    for path in ["/api/products", "/api/breeds", "/api/products/4"]:
+        assert client.get(path).status_code == 401
+    headers = authenticate(client, db, role="admin", email="staff@example.com")
+    row = next(person for person in client.get("/api/admin/users").json if person["id"] == member)
+    assert row["role"] == "user"
+    assert (
+        client.patch(
+            "/api/admin/users/" + member, json={"disabled": True}, headers=headers
+        ).status_code
+        == 200
+    )

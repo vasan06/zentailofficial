@@ -1,4 +1,4 @@
-"""Public catalog reads and administrator-owned catalog changes."""
+"""Legacy archive access is restricted to administrators."""
 
 from datetime import datetime, timezone
 from io import BytesIO
@@ -59,11 +59,13 @@ def safe_url(value, local=False):
 
 
 @bp.get("/api/products")
+@require_admin
 def products():
     return jsonify(serialize_document(list(get_db().products.find())))
 
 
 @bp.get("/api/products/<product_id>")
+@require_admin
 def product(product_id):
     doc = get_db().products.find_one({"_id": identifier(product_id)})
     if not doc:
@@ -116,6 +118,7 @@ def delete_product(product_id):
 
 
 @bp.get("/api/breeds")
+@require_admin
 def breeds():
     return jsonify(serialize_document(list(get_db().breeds.find())))
 
