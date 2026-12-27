@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 import { api } from "../lib/api";
 const pages = new Set([
+  "/",
+  "/care",
+  "/play",
+  "/contact",
   "/home",
   "/products",
   "/breeds",
@@ -19,10 +23,7 @@ export default function PublicAnalytics() {
       let label;
       const href = target.getAttribute("href");
       if (pages.has(href)) label = `Navigate ${href}`;
-      else if (target.id === "themeToggle") label = "Toggle theme";
       else if (target.id === "locateBtn") label = "Use my location";
-      else if (target.classList.contains("confetti-btn"))
-        label = "Toggle assistant";
       if (label)
         api("/track-event", {
           method: "POST",

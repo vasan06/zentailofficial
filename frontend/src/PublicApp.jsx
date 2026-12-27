@@ -1,75 +1,55 @@
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fredoka";
+import "./styles/site.css";
+import "./styles/pages.css";
+import {useEffect} from "react";
+import {Header, Footer, navigation} from "./components/Shell";
+import {Resource} from "./components/Common";
 import PublicAnalytics from "./components/PublicAnalytics";
-import "@fortawesome/fontawesome-free/css/all.min.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
-import "@fontsource/nunito/500.css";
-import "@fontsource/nunito/700.css";
-import "@fontsource/micro-5/400.css";
-import Header from "./components/Header";
-import Doodles from "./components/Doodles";
-import Footer from "./components/Footer";
-import Assistant from "./components/Assistant";
-import Home from "./pages/Home";
-import About from "./pages/About";
-import Privacy from "./pages/Privacy";
-import Auth from "./pages/Auth";
-import Products, { ProductDetail } from "./pages/Products";
-import Breeds from "./pages/Breeds";
-import Booking, { AppointmentDetail } from "./pages/Booking";
+import Home, {Play} from "./pages/Home";
+import Library from "./pages/Library";
 import Locator from "./pages/Locator";
-import "./styles/locator.css";
-import "./styles/public.css";
-const path = location.pathname.replace(/\/$/, "") || "/";
-if (path === "/privacy") import("./styles/privacy.css");
-else {
-  import("../../static/css/styles.css");
-  if (path === "/home") import("./styles/base.css");
+import Auth from "./pages/Auth";
+import Booking from "./pages/Booking";
+import Account from "./pages/Account";
+import {About, Contact, Privacy} from "./pages/Info";
+import {useResource} from "./lib/useResource";
+
+const paths={"/home":"/","/account":"My pets","/play":"Playroom","/login":"Log in","/create-account":"Sign up","/book-slot":"Request a visit","/privacy":"Privacy","/contact":"Contact"};
+const url=location.pathname;
+const path=url==="/home"?"/":url.startsWith("/appointment-success/")?"/account":url.startsWith("/product-detail/")?"/products":url;
+
+function Page({content,user}){
+  const {clinics,site}=content;
+  switch(path){
+    case "/": return <Home content={content}/>;
+    case "/play": return <Play/>;
+    case "/about": return <About site={site}/>;
+    case "/privacy": return <Privacy site={site}/>;
+    case "/contact": return <Contact site={site} user={user}/>;
+    case "/vet-locator": return <Locator clinics={clinics}/>;
+    case "/book-slot": return user?<Booking clinics={clinics} user={user}/>:<Auth/>;
+    case "/account": return user?<Account user={user} clinics={clinics}/>:<Auth/>;
+    case "/login": case "/create-account": return <Auth signup={path==="/create-account"}/>;
+    case "/products": case "/care": case "/breeds": return <Library kind={path.slice(1)} content={content}/>;
+    default:return <a href="/">Return home</a>;
+  }
 }
-try {
-  document.body.classList.toggle(
-    "night-mode",
-    localStorage.getItem("zentail-theme") === "night",
-  );
-} catch {}
-export default function PublicApp() {
-  if (path === "/privacy") return <Privacy />;
-  if (path === "/" || path === "/create-account")
-    return <Auth signup={path === "/create-account"} />;
-  let page =
-    path === "/home" ? (
-      <Home />
-    ) : path === "/products" ? (
-      <Products />
-    ) : path === "/breeds" ? (
-      <Breeds />
-    ) : path === "/about" ? (
-      <About />
-    ) : path === "/privacy" ? (
-      <Privacy />
-    ) : path === "/book-slot" ? (
-      <Booking />
-    ) : path === "/vet-locator" ? (
-      <Locator />
-    ) : path.startsWith("/product-detail/") ? (
-      <ProductDetail id={path.split("/")[2]} />
-    ) : path.startsWith("/appointment-success/") ? (
-      <AppointmentDetail id={path.split("/")[2]} />
-    ) : (
-      <main>
-        <h1>Page not found</h1>
-        <a href="/home">Return home</a>
-      </main>
-    );
-  return (
-    <>
-      <PublicAnalytics />
-      <Doodles />
-      <Header />
-      {page}
-      <Footer />
-      <Assistant />
-    </>
-  );
+
+export default function PublicApp(){
+  const studio=useResource("/api/studio"), session=useResource("/api/session-user");
+  const content=studio.data,user=session.data?.user;
+  useEffect(()=>{
+    if(content)document.title=(path==="/"?"Pet care & nearby vets":navigation[path]||paths[path])+" · "+content.site.brand;
+    function restore(event){if(event.persisted)location.reload()}
+    window.addEventListener("pageshow",restore);
+    return ()=>window.removeEventListener("pageshow",restore);
+  },[content]);
+  if (!content || !session.data) return <div className="splash"><img src="/static/pets/mark.svg" alt="ZenTail" width="54"/><Resource state={!content?studio:session}/></div>;
+  return <>
+    <PublicAnalytics/>
+    <Header site={content.site} path={path} user={user}/>
+    <main id="main" tabIndex="-1"><Page content={content} user={user}/></main>
+    <Footer site={content.site}/>
+  </>
 }
