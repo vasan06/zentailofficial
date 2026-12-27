@@ -11,5 +11,5 @@ export default defineConfig({
       "/admin/appointments": "http://127.0.0.1:5000",
     },
   },
-  build: { outDir: "dist", sourcemap: false },
+  build: { outDir: "dist", sourcemap: false, assetsInlineLimit: 0 },
 });

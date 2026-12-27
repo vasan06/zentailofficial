@@ -1,0 +1,120 @@
+.page{padding-block:clamp(2.6rem,5vw,5rem) clamp(4rem,7vw,8rem)}
+.intro{margin:0 auto 2.1rem;text-align:center;max-width:780px}
+.intro p{margin:1rem auto 0;max-width:655px;text-wrap:pretty;font-size:1.13rem}
+.tools,.filters,.search,.address,.clinic-links,.clinic-title,.clinic-links a,.source,.visit,.pets article,.password{display:flex;align-items:center;gap:12px}
+.tools{justify-content:center;flex-wrap:wrap}
+.search{padding:0 1.1rem;gap:10px;border:1px solid #adc6bd;background:#fff;border-radius:99px;width:min(100%,545px);color:var(--muted)}
+.search input{border:0;padding:14px 0;flex:1;min-width:0;background:transparent;outline:none}
+.search:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.filters{flex-wrap:wrap;gap:9px;justify-content:center;margin:1.5rem auto 2.6rem}
+.filters button,.badge{font-weight:660;font-size:.95rem;border-radius:50px;background:var(--soft);padding:.6em 1.2em;transition:transform .2s,background .22s}
+.filters button:hover{background:#ecf3eb;transform:translateY(-2px)}
+.filters [aria-pressed=true],.filters [aria-pressed=true]:hover{color:white;background:var(--teal)}
+.catalog,.clinic-grid,.pets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.entry,.clinic,.panel,.pets article,.add,.visit{border-radius:25px;border:1px solid var(--line);background:white}
+.entry,.clinic{display:flex;flex-direction:column;position:relative;transition:transform .28s,box-shadow .28s;overflow:hidden}
+.entry:hover,.clinic:hover{transform:translateY(-4px);box-shadow:0 13px 35px #062f2910}
+.illustration{height:clamp(170px,16vw,235px);width:100%;display:grid;justify-items:center;overflow:hidden;align-items:end}
+.illustration>*{grid-area:1/1;transition:transform .38s cubic-bezier(.2,1.45,.55,1)}
+.illustration .pet-art{width:auto;height:95%;margin-bottom:-9px}
+.art{height:100%;width:100%;object-fit:cover}
+.illustration .art{position:absolute;inset:0}
+.illustration{position:relative}
+.atlas{aspect-ratio:1;height:100%;background-size:400% 400%;mix-blend-mode:multiply}
+.entry:hover .illustration>*{transform:scale(1.05) translateY(1%)}
+.details,.clinic,.panel,.visit{padding:clamp(1.25rem,2vw,2rem)}
+.details{display:flex;flex-direction:column;flex-grow:1;align-items:flex-start}
+.entry h2,.clinic h2,.pets h2{font-size:clamp(1.54rem,2vw,1.89rem);margin:.42rem 0 .65rem}
+.entry p,.clinic p{font-size:1rem;line-height:1.55;margin-bottom:1.25rem}
+.entry .text{margin-top:auto;text-align:left}
+.entry .text::after{content:"";position:absolute;inset:0}
+.entry:focus-within{outline:3px solid var(--teal);outline-offset:3px}
+.empty,.note{background:var(--cream);border-radius:23px;display:grid;gap:14px;justify-items:start;padding:1.6rem;margin-block:2rem}
+.empty{justify-items:center;text-align:center}
+.sheet{max-width:min(92vw,590px);width:100%;padding:0;border:0;color:inherit;border-radius:30px;max-height:88svh;overscroll-behavior:contain;box-shadow:0 25px 95px #10332d45}
+.sheet[open]{animation:appear .3s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(20px) scale(.985)}}
+.sheet>div{padding:clamp(1.45rem,3vw,2.45rem)}
+.sheet::backdrop{background:#142e2cb0;backdrop-filter:blur(4px)}
+.sheet .close,.pets .edit{border-radius:50%;display:grid;place-items:center;background:white;width:42px;height:42px;box-shadow:0 1px 9px #1c403c22;position:absolute;top:14px;right:14px;z-index:1}
+.sheet .illustration{border-radius:20px;margin-bottom:1.5rem}
+.sheet h2{font-size:2.05rem;padding-right:2rem}
+.sheet p,.copy p{line-height:1.75;margin:1.1rem 0;white-space:pre-line}
+.sheet .actions,.copy .actions{margin-top:1.8rem;gap:1.3rem}
+.source,.clinic-links a{gap:6px;font-weight:670;font-size:.93rem;color:var(--teal);width:fit-content}
+.source:hover,.clinic-links a:hover{text-decoration:underline}
+.hint{text-align:center;margin-top:1rem}
+.clinic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.clinic-title{align-items:start;gap:17px;margin-bottom:1rem}
+.clinic-image{border-radius:14px;height:190px;width:100%;object-fit:cover;margin-bottom:1.5rem}
+.stamp{display:grid;place-items:center;width:50px;aspect-ratio:1;flex:none;background:#d9f3e7;border-radius:18px;color:var(--teal)}
+.clinic:nth-child(4n+2) .stamp,.clinic:nth-child(4n+3) .stamp{color:#bf4623;background:#ffecd8}
+.clinic-title h2{margin:.25em 0 0}
+.address{align-items:flex-start;gap:9px;font-size:.98rem;font-weight:570;margin-bottom:1rem}
+.address svg{margin-top:3px}
+.clinic-links{margin-top:auto;gap:9px 20px;flex-wrap:wrap}
+.clinic .actions{gap:16px;border-top:1px solid var(--line);margin-top:1.4rem;padding-top:1.4rem}
+.clinic .btn,.clinic .text{font-size:.96rem}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(2.4rem,7vw,7.5rem);max-width:1120px}
+.align-start{align-items:start}
+.form,.form label{display:grid;min-width:0}
+.form{gap:1.12rem;grid-template-columns:minmax(0,1fr)}
+.form label{font-size:.94rem;font-weight:650;gap:.42rem;align-content:start}
+.form small{font-size:.86rem;font-weight:480;color:var(--muted)}
+.form input,.form select,.form textarea{border:1px solid #b8ccc7;background:white;border-radius:13px;min-width:0;width:100%;padding:.77rem .9rem;line-height:1.45;font-size:1rem;font-weight:470}
+.form textarea{resize:vertical}
+.form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.wide{grid-column:1/-1}
+.art-panel{border-radius:35px;background:radial-gradient(ellipse,#ffd896,#ffeed1);overflow:hidden;min-height:320px;display:grid;align-items:center;aspect-ratio:1/1.04}
+.art-panel img{width:100%;filter:drop-shadow(0 15px 10px #af693236)}
+.auth{max-width:1040px}
+.auth h1{font-size:clamp(2.5rem,4vw,3.9rem)}
+.auth .form{max-width:435px;width:100%}
+.password{position:relative}
+.password input{padding-right:48px}
+.password button{position:absolute;right:7px;display:grid;place-items:center;width:38px;height:38px}
+.copy .text{display:inline-flex;gap:7px;margin-right:.8em}
+.copy h2{font-size:1.85rem;margin-top:2rem}
+.copy h1{margin:1.3rem 0}
+.reading{max-width:735px}
+.error,.danger{color:#a22a1b}
+.error,.success{background:#fff0e7;padding:12px 16px;font-size:.95rem;border-radius:13px}
+.success{color:#07574e;background:#e4f7ec}
+.pets{margin:2rem 0 4rem}
+.pets article,.add{position:relative;min-height:165px;padding:15px;gap:20px;background:var(--cream)}
+.pets h2{margin-right:34px}
+.pets .pet-art{width:29%;flex:none}
+.pets .edit{width:34px;height:34px}
+.pets .text{margin-top:7px;font-size:.94rem}
+.pets .add{justify-content:center;background:#f3faf6;border:1px dashed var(--teal);margin-top:0;gap:7px}
+.visit{gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}
+.visit h3{margin:.8rem 0}
+.badge{background:#ffebc9;text-transform:capitalize;font-size:.84rem}
+.badge.confirmed,.badge.completed{background:#d5f2e3;color:#0e5d44}
+.badge.cancelled{background:#fbe2de;color:#872924}
+.account-note{margin-top:2rem;font-size:.94rem}
+@media(max-width:1000px){
+  .catalog,.pets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split{gap:2rem}
+  .pair{grid-template-columns:1fr}
+  .clinic-grid{gap:1.1rem}
+}
+@media(max-width:760px){
+  .split,.clinic-grid{grid-template-columns:minmax(0,1fr)}
+  .art-panel{min-height:0;aspect-ratio:auto;padding:1.4rem}
+  .auth .art-panel{display:none}
+  .auth .form{justify-self:center}
+  .intro p{font-size:1rem}
+  .tools .search{flex-basis:100%}
+  .filters{gap:7px;margin:1.35rem auto 2rem}
+  .filters button{font-size:.85rem;padding:.68em 1em}
+  .catalog,.pets{gap:15px}
+  .panel{padding:1.18rem}
+  .intro{margin-bottom:1.65rem}
+  .account .section-top{flex-wrap:wrap;gap:12px}
+  .account h1{font-size:2.55rem}
+  .account .btn{font-size:.86rem}
+  .copy h1{margin-top:.6rem}
+}
+@media(max-width:560px){.catalog,.pets{grid-template-columns:minmax(0,1fr)}.tools .btn{width:100%}.clinic-title{gap:11px}.stamp{width:42px}.clinic .actions{gap:13px}.clinic .btn,.clinic .text{font-size:.895rem}.clinic .btn{padding:.84em 1em}.illustration{height:182px}.pets .add{min-height:72px}.pets{margin-bottom:2.5rem}}
