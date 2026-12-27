@@ -3,11 +3,7 @@ import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
 import { groups, matches } from "../lib/pets";
 import { Dialog, Empty, PageIntro, Paragraphs, Pet, SearchBox } from "../components/Common";
 
-const collections={
-  breeds:["Breed library","Meet the breeds and species that share our homes. Learn where they come from and what they need.","Search breeds and species"],
-  care:["Pet care guides","Small, practical routines for a happier pet. For a health concern, talk to a vet.","Search care guides"],
-  products:["Pet supplies","Shop directly with the retailer. We may earn a commission from affiliate links. Images are illustrative. Check the seller’s page for photos, prices and availability.","Search products or shops"],
-};
+const searchPrompts={breeds:"Search breeds and species",care:"Search care guides",products:"Search products or shops"};
 
 // These are illustration coordinates, not record positions. Renamed or newly
 // published entries fall back to the pet group unless an editor adds an image.
@@ -38,7 +34,7 @@ function Illustration({item,kind}){
 
 export default function Library({kind,content}){
   const all=content[kind==="care"?"guides":kind];
-  const [title,description,placeholder]=collections[kind];
+  const title=content.site[kind+"Title"],description=content.site[kind+"Intro"],placeholder=searchPrompts[kind];
   const params=new URLSearchParams(location.search);
   const [filter,setFilter]=useState(Object.hasOwn(groups,params.get("pet"))?params.get("pet"):"");
   const [query,setQuery]=useState("");
@@ -54,7 +50,7 @@ export default function Library({kind,content}){
     history.replaceState(null,"",location.pathname+(p.size?"?"+p:""));
   }
   return <section className="wrap page">
-    <PageIntro title={title}>{description}</PageIntro>
+    <PageIntro title={title}>{description}{shopping&&" We may earn a commission from affiliate links. Images are illustrative. Check the seller’s page for photos, prices and availability."}</PageIntro>
     <div className="tools">
       <SearchBox value={query} set={setQuery} label={placeholder}/>
       {filter&&<a className="text" href={"/"+related+"?pet="+filter}>{groups[filter][1]} {related==="care"?"care":"profiles"} <ArrowRight size={17}/></a>}

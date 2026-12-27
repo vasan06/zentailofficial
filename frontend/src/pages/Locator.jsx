@@ -3,7 +3,7 @@ import { MapPin, LocateFixed, Phone, Navigation, ArrowUpRight, Stethoscope, Exte
 import { matches, nearby } from "../lib/pets";
 import { Empty, PageIntro, SearchBox, VisitLink } from "../components/Common";
 
-export default function Locator({clinics}){
+export default function Locator({clinics,site}){
   const [query,setQuery]=useState("");
   const [origin,setOrigin]=useState(null);
   const [status,setStatus]=useState("");
@@ -19,7 +19,7 @@ export default function Locator({clinics}){
     },unavailable,{enableHighAccuracy:false, timeout:8000, maximumAge:120000});
   }
   return <section className="wrap page">
-    <PageIntro title="Find a clinic">Search by location or share your position to sort nearby clinics. For urgent care, call a clinic directly.</PageIntro>
+    <PageIntro title={site.clinicsTitle}>{site.clinicsIntro} For urgent care, call a clinic directly.</PageIntro>
     <div className="tools">
       <SearchBox value={query} set={setQuery} label="Clinic, area or city"/>
       {origin?<button className="btn secondary" onClick={()=>{setOrigin(null);setStatus("")}}>Clear location</button>:

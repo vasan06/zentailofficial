@@ -38,7 +38,7 @@ export function Contact({site,user}){
   }
   return <section className="wrap page split">
     <div className="copy"><h1>Contact us</h1>
-      <p>Suggest a clinic, report a listing that needs updating or ask about your account.</p>
+      <p>{site.contactIntro}</p>
       {site.email&&<a className="text" href={"mailto:"+site.email}><Mail size={18}/>{site.email}</a>}
       {site.phone&&<a className="text" href={"tel:"+site.phone}><Phone size={18}/>{site.phone}</a>}
       <p>For urgent veterinary help, contact a <a className="text" href="/vet-locator">clinic directly</a>. This inbox is for website support.</p>

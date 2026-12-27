@@ -13,7 +13,7 @@ def test_studio_ready_on_clean_install(client):
     response = client.get("/api/studio")
     assert response.status_code == 200
     data = response.get_json()
-    assert set(data) == {"site", *COLLECTIONS}
+    assert set(data) == {"site", "timezone", *COLLECTIONS}
     assert data["site"]["brand"]
     for kind in COLLECTIONS:
         assert data[kind]
@@ -94,6 +94,10 @@ def test_reinitializing_keeps_edits_and_removals(app, client, admin_headers):
 
 def test_invalid_or_unsafe_records_are_not_published(client, admin_headers):
     initial = client.get("/api/studio").json
+    unsafe_image = dict(initial["site"], image="data:text/html,unsafe")
+    assert (
+        client.put("/api/studio/site", json=unsafe_image, headers=admin_headers).status_code == 400
+    )
     for kind, field, value in [
         ("clinics", "lat", "NaN"),
         ("clinics", "lng", 181),

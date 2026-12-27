@@ -23,13 +23,13 @@ function Page({content,user}){
   const {clinics,site}=content;
   switch(path){
     case "/": return <Home content={content}/>;
-    case "/play": return <Play/>;
+    case "/play": return <Play site={site}/>;
     case "/about": return <About site={site}/>;
     case "/privacy": return <Privacy site={site}/>;
     case "/contact": return <Contact site={site} user={user}/>;
-    case "/vet-locator": return <Locator clinics={clinics}/>;
-    case "/book-slot": return user?<Booking clinics={clinics} user={user}/>:<Auth/>;
-    case "/account": return user?<Account user={user} clinics={clinics}/>:<Auth/>;
+    case "/vet-locator": return <Locator clinics={clinics} site={site}/>;
+    case "/book-slot": return user?<Booking clinics={clinics} user={user} zone={content.timezone}/>:<Auth/>;
+    case "/account": return user?<Account user={user} clinics={clinics} zone={content.timezone}/>:<Auth/>;
     case "/login": case "/create-account": return <Auth signup={path==="/create-account"}/>;
     case "/products": case "/care": case "/breeds": return <Library kind={path.slice(1)} content={content}/>;
     default:return <a href="/">Return home</a>;

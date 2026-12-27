@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, current_app, jsonify
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import BadRequest, NotFound
@@ -36,6 +36,10 @@ SITE_FIELDS = {
     "about": 6000,
     "footer": 500,
     "notice": 300,
+    "imageAlt": 300,
+    "contactIntro": 500,
+    **{key + "Intro": 500 for key in ("breeds", "care", "products", "clinics", "play")},
+    **{key + "Title": 90 for key in ("breeds", "care", "products", "clinics", "play")},
     "email": 254,
     "phone": 40,
 }
@@ -107,7 +111,9 @@ def _coordinate(data, key, limit):
 def validate_content(kind, data):
     """Only explicit, display-safe fields belong in the public document."""
     if kind == "site":
-        return _fields(data, SITE_FIELDS, optional={"notice", "email", "phone"})
+        doc = _fields(data, SITE_FIELDS, optional={"notice", "email", "phone"})
+        doc["image"] = _link(data, "image", optional=True)
+        return doc
     if kind not in COLLECTIONS:
         raise NotFound("Unknown collection")
     doc = _fields(data, {"name": 200, "summary": 1000})
@@ -169,6 +175,7 @@ def content():
                 result["site"] = row.data
             else:
                 result[row.kind].append(dict(row.data, id=row.id))
+    result["timezone"] = current_app.config["CLINIC_TIMEZONE"]
     return jsonify(result)
 
 

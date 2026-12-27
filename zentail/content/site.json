@@ -7,5 +7,18 @@
   "about": "We built ZenTail to bring the everyday questions of pet care into one place. How much space does a rabbit need? Where can I find a vet near home? What should I look for in a carrier?\n\nOur guides link to their sources so you can read further. Our clinic directory connects you with veterinary teams directly. Each clinic decides which animals it treats and confirms its own appointments.",
   "notice": "",
   "email": "",
-  "phone": ""
+  "phone": "",
+  "image": "",
+  "imageAlt": "A corgi wearing a teal scarf with a kitten, rabbit and budgie",
+  "breedsTitle": "Breed library",
+  "breedsIntro": "Meet the breeds and species that share our homes. Learn where they come from and what they need.",
+  "careTitle": "Pet care guides",
+  "careIntro": "Small, practical routines for a happier pet. For a health concern, talk to a vet.",
+  "productsTitle": "Pet supplies",
+  "productsIntro": "Shop directly with the retailer.",
+  "clinicsTitle": "Find a clinic",
+  "clinicsIntro": "Search by location or share your position to sort nearby clinics.",
+  "contactIntro": "Suggest a clinic, report a listing that needs updating or ask about your account.",
+  "playTitle": "Meet Biscuit.",
+  "playIntro": "Give our corgi a pat, toss the ball or fill his water bowl. Drag to look around his little garden."
 }

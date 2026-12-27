@@ -5,7 +5,7 @@ import { groups } from "../lib/pets";
 import Playroom from "../play/Playroom";
 import "./home.css";
 
-function Family(){
+function Family({site}){
   const root=useRef();
   function drift(e){
     if (e.pointerType==="touch" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -23,7 +23,7 @@ function Family(){
       <path d="M585 118q-3 26-23 28 21 0 24 26 3-24 24-28-23-4-25-26" fill="#feb037"/>
       <path d="M208 54q-1 13-12 15 11 1 13 15 1-13 13-15-13-2-14-15" fill="#49a792"/>
     </svg>
-    <img className="friends" alt="A corgi wearing a teal scarf with a kitten, rabbit and budgie" fetchPriority="high" src="/static/pets/friends.webp" width="1536" height="1024"/>
+    <img className="friends" alt={site.imageAlt} fetchPriority="high" src={site.image||"/static/pets/friends.webp"} onError={e=>{if(e.target.getAttribute("src")!=="/static/pets/friends.webp")e.target.src="/static/pets/friends.webp"}} width="1536" height="1024"/>
     <svg className="love" viewBox="0 0 74 70" aria-hidden><defs>
       <radialGradient id="heart-shade" cx=".38" cy=".29" r=".73"><stop stopColor="#ffa482"/><stop offset=".62" stopColor="#ff6643"/><stop offset="1" stopColor="#d94529"/></radialGradient></defs>
       <path d="M36 65C23 58 3 40 3 23 3 3 25-2 36 15 49-2 71 4 71 24 71 39 52 57 36 65" fill="url(#heart-shade)"/>
@@ -46,18 +46,18 @@ function Hero({site}){
         <a className="btn secondary" href="/breeds">Explore breeds <ArrowRight size={19}/></a>
       </div>
     </div>
-    <Family/>
+    <Family site={site}/>
   </div>
   <svg className="wave" viewBox="0 0 1440 65" preserveAspectRatio="none" aria-hidden><path fill="currentColor" d="M0 24Q149 -5 349 26T771 29T1188 26T1440 13V65H0Z"/></svg>
   </section>
 }
 
-export function Play({embedded=false}){
+export function Play({site,embedded=false}){
   const Title=embedded?"h2":"h1";
   return <section className="wrap play" id="playroom">
     <div><p className="kicker"><PawPrint size={16}/> Puppy playroom</p>
-      <Title>Meet Biscuit.</Title>
-      <p>Give our corgi a pat, toss the ball or fill his water bowl. Drag to look around his little garden.</p>
+      <Title>{site.playTitle}</Title>
+      <p>{site.playIntro}</p>
       <a className="text" href="/care?pet=dog">Explore dog care <ArrowRight size={18}/></a>
     </div>
     <Playroom/>
@@ -75,7 +75,7 @@ export default function Home({content}){
         </a>)}
       </div>
     </section>
-    <Play embedded/>
+    <Play embedded site={content.site}/>
     {content.guides.length>0&&<section className="wrap journal">
       <div className="section-top"><h2>Everyday care</h2><a href="/care" className="text">All guides <ArrowRight size={18}/></a></div>
       <div className="stories">{content.guides.slice(0,3).map(item=><a key={item.id} href={"/care?read="+item.id} style={{backgroundColor:groups[item.species][2]}}>

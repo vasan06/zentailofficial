@@ -38,7 +38,7 @@ function EditPet({pet,close,onSave}){
   </Dialog>
 }
 
-export default function Account({user,clinics}){
+export default function Account({user,clinics,zone}){
   const pets=useResource("/api/pets"), visits=useResource("/api/my-appointments");
   const [edit,setEdit]=useState(null), [cancel,setCancel]=useState(null);
   const [error,setError]=useState(""),[busy,setBusy]=useState(false);
@@ -73,7 +73,7 @@ export default function Account({user,clinics}){
         return <article className="visit" key={visit._id}>
           <div><span className={"badge "+visit.status}>{visit.status}</span>
             <h3>{visit.pet_name} · {visit.clinic_name}</h3>
-            <p>{visit.date} · {visit.time} IST</p>
+            <p>{visit.date} · {visit.time} {zone==="Asia/Kolkata"?"IST":zone}</p>
             <p>{visit.reason}</p>
             {visit.status==="pending"&&<small>Waiting for staff to confirm with the clinic.</small>}
             {visit.cancel_reason&&<p>{visit.cancel_reason}</p>}

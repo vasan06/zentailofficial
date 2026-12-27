@@ -11,7 +11,7 @@
 .pitch .secondary:hover{background:white}
 .family{position:relative;aspect-ratio:1.42;width:106%;margin-left:-1%;isolation:isolate;--x:0;--y:0;animation:reach .65s ease-out both}
 .family>*{position:absolute}
-.friends{width:99%;height:auto;bottom:0;left:0}
+.friends{width:99%;height:95%;object-fit:contain;object-position:bottom;bottom:0;left:0}
 .sun{inset:11% 5% 2% 7%;background:linear-gradient(156deg,#ffe39d,#ffd188 65%,#ffe1a0);border-radius:56% 44% 52% 45% / 59% 60% 40% 38%;transform:rotate(4deg);opacity:.93}
 .shadow{bottom:1%;height:10%;left:4%;right:4%;background:#9649185c;filter:blur(15px);border-radius:50%}
 .flourish{width:100%;height:100%;inset:0;transform:translate(calc(-15px * var(--x)),calc(-16px * var(--y)));transition:transform .42s ease-out}
@@ -73,3 +73,4 @@
   .journal{padding-bottom:3rem}
 }
 @media(max-width:380px){.pitch .btn{padding-inline:.79em;gap:.28em;font-size:.8rem}.pet-row{column-gap:7px}.pet-row a{font-size:.75rem}.section-top .text{font-size:.77rem}}
+@media(max-width:580px){.mast{padding-top:1.6rem}}

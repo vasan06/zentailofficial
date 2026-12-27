@@ -77,15 +77,29 @@ const libraries = {
 const siteFields = [
   "brand",
   "notice",
+  "image",
+  "imageAlt",
   "headline",
   "accent",
   "intro",
   "about",
   "footer",
+  "breedsTitle", "breedsIntro",
+  "careTitle", "careIntro",
+  "productsTitle", "productsIntro",
+  "clinicsTitle", "clinicsIntro",
+  "playTitle", "playIntro",
+  "contactIntro",
   "phone",
   "email",
 ];
 const schema = {
+  imageAlt: {label:"Homepage image description",maxLength:300},
+  contactIntro: {label:"Contact introduction",maxLength:500,rows:2},
+  ...Object.fromEntries(Object.entries({breeds:"Breed library",care:"Care guides",clinics:"Clinics",products:"Shop",play:"Playroom"}).flatMap(([key,name])=>[
+    [key+"Title",{label:name+" heading",maxLength:90}],
+    [key+"Intro",{label:name+" introduction",maxLength:500,rows:3}],
+  ])),
   name: { label: "Name", maxLength: 200 },
   species: { label: "Species" },
   summary: { label: "Summary", rows: 3, maxLength: 1000 },
@@ -249,7 +263,7 @@ function SiteForm({ site }) {
             {form.draft.headline} <em>{form.draft.accent}</em>
           </h2>
           <p>{form.draft.intro}</p>
-          <img src="/static/pets/friends.webp" alt="" />
+          <img src={published.image || "/static/pets/friends.webp"} alt={published.imageAlt} />
         </div>
         <p className="za-muted">Changes go live when you publish.</p>
       </aside>
@@ -265,7 +279,7 @@ export function Site() {
         <div>
           <p className="za-eyebrow">Website</p>
           <h1>Site editor</h1>
-          <p>Update your homepage, About page and contact details.</p>
+          <p>Manage the homepage, page introductions, about text and contact details.</p>
         </div>
       </header>
       <ResourceState resource={resource}>

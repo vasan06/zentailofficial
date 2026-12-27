@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { useResource } from "../lib/useResource";
 import { ErrorNotice, SpeciesOptions, Empty } from "../components/Common";
 
-export default function Booking({clinics,user}){
+export default function Booking({clinics,user,zone}){
   const pets=useResource("/api/pets");
   const initial=new URLSearchParams(location.search).get("clinic");
   const [id,setId]=useState(initial??clinics[0]?.id);
@@ -44,7 +44,7 @@ export default function Booking({clinics,user}){
       </div>
       <div className="pair">
         <label>Date<input name="date" type="date" required/></label>
-        <label>Preferred time (IST)<input name="time" type="time" required/></label>
+        <label>Preferred time ({zone==="Asia/Kolkata"?"IST":zone})<input name="time" type="time" required/></label>
       </div>
       <label>Reason for visit<textarea name="reason" rows={3} maxLength={2000} required/></label>
       <ErrorNotice error={error}/>
