@@ -129,7 +129,7 @@ const schema = {
   email: { label: "Email", type: "email", maxLength: 254, optional: true },
 };
 
-function Fields({ fields, draft, onChange }) {
+function Fields({ fields, draft, onChange, disabled }) {
   return (
     <div className="za-form-grid">
       {fields.map((name) => {
@@ -139,6 +139,7 @@ function Fields({ fields, draft, onChange }) {
         const props = {
           name,
           required,
+          disabled,
           value: draft[name] ?? "",
           onChange,
           id: "za-" + name,
@@ -221,7 +222,7 @@ function SiteForm({ site }) {
     <form onSubmit={form.save} className="za-site">
       <section className="za-panel">
         <Fields
-          fields={siteFields}
+          disabled={form.busy} fields={siteFields}
           draft={form.draft}
           onChange={(e) => {
             form.change(e);
@@ -311,7 +312,7 @@ function EntryForm({ kind, entry, onClose, onSaved }) {
                 ? "Use the clinic’s public contact details. Add both coordinates for distance sorting."
                 : "Separate paragraphs with a blank line. Include a reliable source for readers."}
           </p>
-          <Fields fields={fields} draft={form.draft} onChange={form.change} />
+          <Fields disabled={form.busy} fields={fields} draft={form.draft} onChange={form.change} />
           <p role="alert" className="za-error-text">
             {form.error}
           </p>

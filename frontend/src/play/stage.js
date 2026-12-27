@@ -46,7 +46,7 @@ export function buildStage(canvas, paused, onAction) {
     canvas.addEventListener(name,handler,{signal:events.signal});
   }
   function play(action) {
-    if(action==='pet') petAt=clock;
+    if(action==='pet') petAt=paused?clock-.55:clock;
     if(action==='water') waterAt=clock;
     if(action==='toss') {
       from=yard.ball.position.x;
