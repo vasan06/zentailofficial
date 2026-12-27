@@ -2,9 +2,11 @@
 
 Build the frontend, then run python tests/browser_smoke.py. Set CHROMIUM_PATH
 to use a system browser instead of the one installed by Playwright.
+Add --playroom for the isolated Chromium software WebGL checks.
 Only local test accounts, requests and messages are created.
 """
 
+import argparse
 import json
 import os
 import re
@@ -108,7 +110,7 @@ def check_layout(page, label):
 def visit(page, base, path, label=None):
     response = page.goto(base + path)
     assert response.status == 200 and urlsplit(page.url).path == urlsplit(path).path, page.url
-    expect(page.locator("h1").first).to_be_visible()
+    expect(page.locator("h1").first).to_be_visible(timeout=15000)
     check_layout(page, label)
 
 
@@ -225,6 +227,9 @@ def owner_flow(page, base, db, clinic):
 
 def staff_flow(page, base, db, booking_id):
     sign_in(page, base, STAFF)
+    expect(page.get_by_role("region", name="Published content")).to_be_visible()
+    expect(page.get_by_text("Past 24 hours")).to_be_visible()
+    expect(page.locator("main")).to_contain_text("Browser Luna")
     visit(page, base, "/admin/bookings", "bookings")
     row = page.locator("article").filter(has_text="Browser Luna")
     row.get_by_role("button", name="Approve", exact=True).click()
@@ -243,13 +248,67 @@ def staff_flow(page, base, db, booking_id):
         visit(page, base, f"/admin/{path}")
 
 
-def exercise(browser, base, db, diagnostics):
+def playroom_fallback(browser, base, diagnostics):
+    page = new_page(browser, diagnostics, mobile=True)
+    page.add_init_script("""
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind, ...args) {
+            return kind === "webgl2" ? null : getContext.call(this, kind, ...args);
+        };
+    """)
+    visit(page, base, "/play")
+    expect(page.locator(".zt-unavailable")).to_be_visible()
+    expect(page.locator(".zt-playroom-poster")).to_be_visible()
+    expect(page.locator(".zt-playroom-actions")).to_have_count(0)
+    page.get_by_role("link", name="Explore dog care").click()
+    page.wait_for_url(base + "/care?pet=dog")
+    expect(page.locator("main article").first).to_be_visible()
+    page.context.close()
+
+
+def playroom_controls(browser, base, diagnostics):
+    page = new_page(browser, diagnostics, mobile=True)
+    visit(page, base, "/play")
+    resume = page.get_by_role("button", name="Resume animation")
+    expect(resume).to_be_visible(timeout=20000)
+    canvas = page.locator(".zt-playroom canvas")
+    status = page.locator(".zt-playroom-status")
+    # Reduced motion shows each result as a still, even before the animation runs.
+    frame = canvas.screenshot()
+    for action, feedback in [
+        ("Pet pup", "enjoyed"),
+        ("Toss ball", "rolled"),
+        ("Give water", "full"),
+    ]:
+        page.get_by_role("button", name=action).click()
+        expect(status).to_contain_text(feedback)
+        next_frame = canvas.screenshot()
+        assert frame != next_frame, f"No visible response to {action}"
+        frame = next_frame
+    # Put the browser in keyboard mode first so both frames have the focus ring.
+    canvas.press("Home")
+    front = canvas.screenshot()
+    canvas.press("ArrowRight")
+    assert canvas.screenshot() != front, "The keyboard did not rotate the scene"
+    canvas.press("Home")
+    assert canvas.screenshot() == front, "The camera did not reset"
+    resume.click()
+    page.get_by_role("button", name="Pause animation").click()
+    expect(resume).to_be_visible()
+    check_layout(page, "phone-playroom")
+    page.context.close()
+
+
+def exercise(browser, base, db, diagnostics, *, playroom):
     page = new_page(browser, diagnostics)
     catalog = page.request.get(base + "/api/studio").json()
     visit(page, base, "/", "home")
     expect(page.locator("h1")).to_contain_text(catalog["site"]["headline"])
     expect(page.get_by_role("banner").get_by_role("link", name="Clinics")).to_be_visible()
     library(page, base, catalog)
+    playroom_fallback(browser, base, diagnostics)
+    if playroom:
+        playroom_controls(browser, base, diagnostics)
     clinic = directory(page, base, catalog)
     visit(page, base, "/contact")
     fill(page, name="Guest", email="guest@example.test", message="Please add a new clinic")
@@ -293,6 +352,9 @@ def exercise(browser, base, db, diagnostics):
 
 
 def run():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--playroom", action="store_true", help="Exercise the 3D renderer")
+    args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     diagnostics = {"errors": [], "console": [], "failed": []}
     with TemporaryDirectory() as directory:
@@ -303,10 +365,20 @@ def run():
         try:
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(
-                    headless=True, executable_path=os.getenv("CHROMIUM_PATH") or None
+                    headless=True,
+                    executable_path=os.getenv("CHROMIUM_PATH") or None,
+                    args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
+                    if args.playroom
+                    else [],
                 )
                 try:
-                    exercise(browser, f"http://127.0.0.1:{server.server_port}", db, diagnostics)
+                    exercise(
+                        browser,
+                        f"http://127.0.0.1:{server.server_port}",
+                        db,
+                        diagnostics,
+                        playroom=args.playroom,
+                    )
                 finally:
                     browser.close()
         finally:
