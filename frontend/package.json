@@ -1,6 +1,6 @@
 {
   "name": "zentail-frontend",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,16 +12,12 @@
     "format:check": "prettier --check src tests vite.config.js index.html"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/manrope": "^5.3.0",
-    "@fontsource/micro-5": "^5.3.0",
-    "@fontsource/nunito": "^5.3.0",
-    "@fortawesome/fontawesome-free": "^7.3.1",
-    "leaflet": "^1.9.4",
-    "leaflet-routing-machine": "^3.2.12",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/fredoka": "^6.0.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.1",
