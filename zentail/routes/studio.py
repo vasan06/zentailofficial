@@ -20,14 +20,13 @@ from ..database import (
 )
 from ..repositories import serialize_document
 from ..security import current_user, limiter, require_admin
-from .auth import EMAIL
+from .auth import normalize_email
 from .catalog import identifier, payload, text
 
 bp = Blueprint("studio", __name__)
 COLLECTIONS = ("guides", "breeds", "clinics", "products")
 SPECIES = {"dog", "cat", "rabbit", "bird", "fish", "small-mammal", "reptile", "horse"}
-HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", re.ASCII)
-LOCAL_IMAGE = re.compile(r"/static/(?:[\w-]+/)*[\w-]+\.(?:jpg|png|webp|jpeg|avif|svg)", re.I)
+IMAGE_TYPES = {"jpg", "png", "webp", "jpeg", "avif", "svg"}
 SITE_FIELDS = {
     "brand": 60,
     "headline": 120,
@@ -61,7 +60,7 @@ def _fields(data, limits, optional=()):
         value = text(data, key, required=key not in optional, limit=limit)
         if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]", value):
             raise BadRequest(f"Invalid {key}")
-        if key == "email" and value and not EMAIL.fullmatch(value):
+        if key == "email" and value and not normalize_email(value):
             raise BadRequest("Enter a valid email address")
         if (
             key == "phone"
@@ -75,16 +74,40 @@ def _fields(data, limits, optional=()):
     return values
 
 
+def _local_image(value):
+    if not value.startswith("/static/"):
+        return False
+    stem, _, extension = value.removeprefix("/static/").rpartition(".")
+    return extension.lower() in IMAGE_TYPES and all(
+        re.fullmatch(r"[\w-]+", part) for part in stem.split("/")
+    )
+
+
+def _hostname(value):
+    if len(value) > 253 or not value.isascii():
+        return False
+    labels = value.split(".")
+    if len(labels) < 2 or not labels[-1].isalpha() or len(labels[-1]) < 2:
+        return False
+    return all(
+        1 <= len(label) <= 63
+        and label[0].isalnum()
+        and label[-1].isalnum()
+        and all(c.isalnum() or c == "-" for c in label)
+        for label in labels
+    )
+
+
 def _link(data, key, optional=False):
     value = text(data, key, required=not optional, limit=2048)
-    if not value or (key == "image" and LOCAL_IMAGE.fullmatch(value)):
+    if not value or (key == "image" and _local_image(value)):
         return value
     try:
         url = urlsplit(value)
         if (
             url.scheme == "https"
             and url.username is None
-            and HOST.fullmatch(url.hostname or "")
+            and _hostname(url.hostname or "")
             and url.port in {None, 443}
             and not re.search(r"[\s\\\x00-\x1f\x7f\ud800-\udfff]", value)
         ):

@@ -70,7 +70,13 @@ def test_add_update_and_delete_by_id(client, admin_headers, kind):
 
 def test_reinitializing_keeps_edits_and_removals(app, client, admin_headers):
     data = client.get("/api/studio").json
-    site = dict(data["site"], headline="A new heading", phone="+91 98765 43210")
+    site = dict(
+        data["site"],
+        headline="A new heading",
+        phone="+91 98765 43210",
+        image="https://media-1.example.org:443/pets/headline.webp",
+        email="editor+site@pets.example.org",
+    )
     assert client.put("/api/studio/site", headers=admin_headers, json=site).json["site"] == site
     clinic = data["clinics"][0]
     with app.app_context():
@@ -109,9 +115,16 @@ def test_invalid_or_unsafe_records_are_not_published(client, admin_headers):
         ("products", "url", "//store.example/path"),
         ("products", "url", "http://store.example/path"),
         ("products", "url", "https://[broken.com"),
+        ("products", "url", "https://bad-.example.com"),
+        ("products", "url", "https://store..example.com"),
+        ("products", "url", "https://" + "a" * 64 + ".example.org"),
+        ("products", "url", "https://store.example:8443/"),
         ("products", "url", "https://store.example\\@other.example"),
         ("products", "image", "/static/../private.png"),
         ("products", "image", "/static/%2e%2e/private.png"),
+        ("products", "image", "/static/pets//profile.jpg"),
+        ("products", "image", "/static/pets/profile.webp.html"),
+        ("products", "image", "/static/pets/.png"),
         ("products", "summary", "ignored\x00text"),
         ("products", "name", " " * 4),
     ]:
@@ -126,7 +139,14 @@ def test_invalid_or_unsafe_records_are_not_published(client, admin_headers):
 def test_contact_inbox_is_private_and_removable(client, db):
     message = {"name": "Pet owner", "email": "owner@example.com", "message": "A question"}
     assert client.post("/api/contact", json=message).status_code == 403
-    for bad in [{"email": "wrong"}, {"message": ""}, {"message": "a" * 4001}]:
+    for bad in [
+        {"email": "wrong"},
+        {"email": "owner@pets..example"},
+        {"email": "owner@@pets.example"},
+        {"email": "a b@pets.example"},
+        {"message": ""},
+        {"message": "a" * 4001},
+    ]:
         response = client.post("/api/contact", json={**message, **bad}, headers=csrf(client))
         assert response.status_code == 400
     response = client.post("/api/contact", json=message, headers=csrf(client))
