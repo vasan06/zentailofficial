@@ -62,9 +62,9 @@ def create_app(config=None):
         from flask_mail import Mail
 
         app.extensions["zentail_mail"] = Mail(app)
-    from .routes import analytics, appointments, auth, catalog, pages
+    from .routes import analytics, appointments, auth, catalog, pages, studio
 
-    for blueprint in (auth.bp, catalog.bp, appointments.bp, analytics.bp, pages.bp):
+    for blueprint in (auth.bp, catalog.bp, appointments.bp, analytics.bp, pages.bp, studio.bp):
         app.register_blueprint(blueprint)
     pages.init_page_tracking(app)
 
