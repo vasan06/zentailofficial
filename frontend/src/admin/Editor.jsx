@@ -84,22 +84,38 @@ const siteFields = [
   "intro",
   "about",
   "footer",
-  "breedsTitle", "breedsIntro",
-  "careTitle", "careIntro",
-  "productsTitle", "productsIntro",
-  "clinicsTitle", "clinicsIntro",
-  "playTitle", "playIntro",
+  "breedsTitle",
+  "breedsIntro",
+  "careTitle",
+  "careIntro",
+  "productsTitle",
+  "productsIntro",
+  "clinicsTitle",
+  "clinicsIntro",
+  "playTitle",
+  "playIntro",
   "contactIntro",
   "phone",
   "email",
 ];
 const schema = {
-  imageAlt: {label:"Homepage image description",maxLength:300},
-  contactIntro: {label:"Contact introduction",maxLength:500,rows:2},
-  ...Object.fromEntries(Object.entries({breeds:"Breed library",care:"Care guides",clinics:"Clinics",products:"Shop",play:"Playroom"}).flatMap(([key,name])=>[
-    [key+"Title",{label:name+" heading",maxLength:90}],
-    [key+"Intro",{label:name+" introduction",maxLength:500,rows:3}],
-  ])),
+  imageAlt: { label: "Homepage image description", maxLength: 300 },
+  contactIntro: { label: "Contact introduction", maxLength: 500, rows: 2 },
+  ...Object.fromEntries(
+    Object.entries({
+      breeds: "Breed library",
+      care: "Care guides",
+      clinics: "Clinics",
+      products: "Shop",
+      play: "Playroom",
+    }).flatMap(([key, name]) => [
+      [key + "Title", { label: name + " heading", maxLength: 90 }],
+      [
+        key + "Intro",
+        { label: name + " introduction", maxLength: 500, rows: 3 },
+      ],
+    ]),
+  ),
   name: { label: "Name", maxLength: 200 },
   species: { label: "Species" },
   summary: { label: "Summary", rows: 3, maxLength: 1000 },
@@ -236,7 +252,8 @@ function SiteForm({ site }) {
     <form onSubmit={form.save} className="za-site">
       <section className="za-panel">
         <Fields
-          disabled={form.busy} fields={siteFields}
+          disabled={form.busy}
+          fields={siteFields}
           draft={form.draft}
           onChange={(e) => {
             form.change(e);
@@ -263,7 +280,10 @@ function SiteForm({ site }) {
             {form.draft.headline} <em>{form.draft.accent}</em>
           </h2>
           <p>{form.draft.intro}</p>
-          <img src={published.image || "/static/pets/friends.webp"} alt={published.imageAlt} />
+          <img
+            src={published.image || "/static/pets/friends.webp"}
+            alt={published.imageAlt}
+          />
         </div>
         <p className="za-muted">Changes go live when you publish.</p>
       </aside>
@@ -279,7 +299,10 @@ export function Site() {
         <div>
           <p className="za-eyebrow">Website</p>
           <h1>Site editor</h1>
-          <p>Manage the homepage, page introductions, about text and contact details.</p>
+          <p>
+            Manage the homepage, page introductions, about text and contact
+            details.
+          </p>
         </div>
       </header>
       <ResourceState resource={resource}>
@@ -326,7 +349,12 @@ function EntryForm({ kind, entry, onClose, onSaved }) {
                 ? "Use the clinic’s public contact details. Add both coordinates for distance sorting."
                 : "Separate paragraphs with a blank line. Include a reliable source for readers."}
           </p>
-          <Fields disabled={form.busy} fields={fields} draft={form.draft} onChange={form.change} />
+          <Fields
+            disabled={form.busy}
+            fields={fields}
+            draft={form.draft}
+            onChange={form.change}
+          />
           <p role="alert" className="za-error-text">
             {form.error}
           </p>
