@@ -8,7 +8,7 @@ export function Pet({ species, image }) {
   if (image && !failed) return <img className="art" loading="lazy" alt="" src={image} onError={()=>setFailed(true)} />;
   if (index < 0) return <PawPrint aria-hidden size={44}/>;
   return <span aria-hidden="true" className="pet-art" style={{
-    backgroundPosition: (index%4 * 100/3) + "% " + (index < 4 ? "0%" : "100%"),
+    backgroundImage:"url(/static/pets/companions.webp)",backgroundPosition: (index%4 * 100/3) + "% " + (index < 4 ? "0%" : "100%"),
   }} />;
 }
 

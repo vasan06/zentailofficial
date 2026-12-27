@@ -75,3 +75,4 @@
 @media(prefers-reduced-motion:reduce){
   .zt-playroom button{transition:none;}
 }
+.zt-unavailable{text-align:center;font-size:1rem;padding:0 2rem 2rem}

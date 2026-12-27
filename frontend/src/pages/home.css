@@ -1,7 +1,7 @@
 .mast{background:radial-gradient(ellipse at 79% 74%,#ffedca 0,transparent 53%),var(--cream);position:relative;padding:clamp(2.5rem,3.6vw,4.3rem) 0 clamp(5.4rem,7vw,7.5rem);overflow:clip}
 .hero{display:grid;grid-template-columns:45% 55%;align-items:center}
 .pitch{z-index:1;animation:reach .56s ease-out both}
-@keyframes reach{from{opacity:0;transform:translateY(12px)}}
+@keyframes reach{from{transform:translateY(12px)}}
 .pitch h1{font-size:clamp(4rem,6.88vw,6.45rem);line-height:.99;font-weight:600;letter-spacing:-.028em;text-wrap:initial}
 .pitch h1 span{position:relative;color:var(--accent);display:block;width:fit-content;max-width:100%;padding-bottom:.13em}
 .pitch h1 svg{position:absolute;bottom:-.1em;left:1%;height:.23em;width:91%;transform:rotate(-1deg)}
@@ -29,7 +29,7 @@
 .pet-row{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(.7rem,2.4vw,2.6rem)}
 .pet-row a{font-size:clamp(.93rem,1.35vw,1.15rem);font-weight:690;text-align:center}
 .portrait,.pet-art{display:block;aspect-ratio:1}
-.pet-art{width:100%;background:url(/static/pets/companions.webp) no-repeat;background-size:400% 200%}
+.pet-art{width:100%;background-repeat:no-repeat;background-size:400% 200%}
 .portrait{margin:0 auto 13px;display:grid;align-items:end;justify-items:center;border-radius:50%;overflow:hidden;transition:transform .36s cubic-bezier(.25,1.6,.5,1),box-shadow .32s}
 .portrait .pet-art{width:94%;transform:translateY(8%);transition:transform .33s}
 .pet-row a:hover .portrait{transform:translateY(-7px) rotate(-5deg);box-shadow:0 8px 15px #30544514}

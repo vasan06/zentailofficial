@@ -6,7 +6,7 @@ import { Dialog, Empty, PageIntro, Paragraphs, Pet, SearchBox } from "../compone
 const collections={
   breeds:["Breed library","Meet the breeds and species that share our homes. Learn where they come from and what they need.","Search breeds and species"],
   care:["Pet care guides","Small, practical routines for a happier pet. For a health concern, talk to a vet.","Search care guides"],
-  products:["Pet supplies","Shop directly with the retailer. We may earn a commission from affiliate links. Check the seller’s page for the current price and availability.","Search products or shops"],
+  products:["Pet supplies","Shop directly with the retailer. We may earn a commission from affiliate links. Images are illustrative. Check the seller’s page for photos, prices and availability.","Search products or shops"],
 };
 
 // These are illustration coordinates, not record positions. Renamed or newly
@@ -21,12 +21,17 @@ const portraits=[
   "Central Bearded Dragon","Marwari","Shetland Pony","Arabian"
 ];
 
+const supplies=["HUFT Twist & Play","Trixie Baena scratching post","JW Insight food and water cup","Oxbow Western Timothy Hay","Aquarium fish net","Selective Naturals Forest Sticks","Repti Zoo terrarium monitor","Fouganza schooling halter"];
+
 function Illustration({item,kind}){
-  const index=kind==="breeds"&&!item.image?portraits.indexOf(item.name):-1;
+  const products=kind==="products";
+  const names=products?supplies:kind==="breeds"?portraits:[];
+  const index=item.image?-1:names.indexOf(item.name);
   return <div className="illustration" style={{backgroundColor: index<0?groups[item.species][2]:"#fff0d6"}}>
     {index>=0?<div className="atlas" style={{
-      backgroundImage:"url(/static/pets/library-"+(index<16?"a":"b")+".webp)",
-      backgroundPosition:(index%4*100/3)+"% "+(Math.floor(index%16/4)*100/3)+"%",
+      backgroundImage:products?"url(/static/pets/supplies.webp)":"url(/static/pets/library-"+(index<16?"a":"b")+".webp)",
+      backgroundSize:products?"400% 200%":"400% 400%",
+      backgroundPosition:(index%4*100/3)+"% "+(Math.floor(index%16/4)*100/(products?1:3))+"%",
     }}/>:<Pet species={item.species} image={item.image}/>}
   </div>
 }

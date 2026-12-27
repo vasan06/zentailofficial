@@ -66,6 +66,7 @@ export default function Playroom(){
         </button>
       </>}
     </div>
+    {state==="fallback" && <p className="zt-unavailable">The interactive garden needs WebGL 2. You can still explore the pet care guides.</p>}
     {interactive && <div className="zt-playroom-actions">
       {Object.entries(actions).map(([key,{label,icon:Icon}])=><button type="button" key={key} onClick={()=>act(key)}><Icon aria-hidden="true" size={18}/>{label}</button>)}
     </div>}

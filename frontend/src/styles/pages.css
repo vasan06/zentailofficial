@@ -20,7 +20,7 @@
 .art{height:100%;width:100%;object-fit:cover}
 .illustration .art{position:absolute;inset:0}
 .illustration{position:relative}
-.atlas{aspect-ratio:1;height:100%;background-size:400% 400%;mix-blend-mode:multiply}
+.atlas{aspect-ratio:1;height:100%;background-size:400% 400%;mask-image:linear-gradient(to right,transparent,#000 5% 95%,transparent)}
 .entry:hover .illustration>*{transform:scale(1.05) translateY(1%)}
 .details,.clinic,.panel,.visit{padding:clamp(1.25rem,2vw,2rem)}
 .details{display:flex;flex-direction:column;flex-grow:1;align-items:flex-start}
