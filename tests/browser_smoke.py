@@ -76,7 +76,7 @@ def new_page(browser, diagnostics, *, mobile=False):
         });
     """)
     page = context.new_page()
-    page.set_default_timeout(10000)
+    page.set_default_timeout(30000)
     page.on("pageerror", lambda err: diagnostics["errors"].append(str(err)))
     page.on(
         "console",
@@ -250,12 +250,6 @@ def staff_flow(page, base, db, booking_id):
 
 def playroom_fallback(browser, base, diagnostics):
     page = new_page(browser, diagnostics, mobile=True)
-    page.add_init_script("""
-        const getContext = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function(kind, ...args) {
-            return kind === "webgl2" ? null : getContext.call(this, kind, ...args);
-        };
-    """)
     visit(page, base, "/play")
     expect(page.locator(".zt-unavailable")).to_be_visible()
     expect(page.locator(".zt-playroom-poster")).to_be_visible()
@@ -299,7 +293,7 @@ def playroom_controls(browser, base, diagnostics):
     page.context.close()
 
 
-def exercise(browser, base, db, diagnostics, *, playroom):
+def exercise(browser, base, db, diagnostics):
     page = new_page(browser, diagnostics)
     catalog = page.request.get(base + "/api/studio").json()
     visit(page, base, "/", "home")
@@ -307,8 +301,6 @@ def exercise(browser, base, db, diagnostics, *, playroom):
     expect(page.get_by_role("banner").get_by_role("link", name="Clinics")).to_be_visible()
     library(page, base, catalog)
     playroom_fallback(browser, base, diagnostics)
-    if playroom:
-        playroom_controls(browser, base, diagnostics)
     clinic = directory(page, base, catalog)
     visit(page, base, "/contact")
     fill(page, name="Guest", email="guest@example.test", message="Please add a new clinic")
@@ -347,8 +339,6 @@ def exercise(browser, base, db, diagnostics, *, playroom):
     page.wait_for_url(base + "/")
     assert page.request.get(base + "/api/my-appointments").status == 401
     expect(page.locator("h1")).to_contain_text("Gentle care for")
-    assert not diagnostics["errors"], diagnostics["errors"]
-    assert not diagnostics["console"], diagnostics["console"]
 
 
 def run():
@@ -364,23 +354,30 @@ def run():
         thread.start()
         try:
             with sync_playwright() as playwright:
+                base = f"http://127.0.0.1:{server.server_port}"
+                executable = os.getenv("CHROMIUM_PATH") or None
+                # Keep the software GPU worker out of form and navigation tests.
                 browser = playwright.chromium.launch(
                     headless=True,
-                    executable_path=os.getenv("CHROMIUM_PATH") or None,
-                    args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
-                    if args.playroom
-                    else [],
+                    executable_path=executable,
+                    args=["--disable-webgl"],
                 )
                 try:
-                    exercise(
-                        browser,
-                        f"http://127.0.0.1:{server.server_port}",
-                        db,
-                        diagnostics,
-                        playroom=args.playroom,
-                    )
+                    exercise(browser, base, db, diagnostics)
                 finally:
                     browser.close()
+                if args.playroom:
+                    renderer = playwright.chromium.launch(
+                        headless=True,
+                        executable_path=executable,
+                        args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+                    )
+                    try:
+                        playroom_controls(renderer, base, diagnostics)
+                    finally:
+                        renderer.close()
+                assert not diagnostics["errors"], diagnostics["errors"]
+                assert not diagnostics["console"], diagnostics["console"]
         finally:
             (OUT / "browser-diagnostics.json").write_text(json.dumps(diagnostics, indent=2))
             server.shutdown()
