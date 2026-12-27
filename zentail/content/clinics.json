@@ -1,0 +1,112 @@
+[
+  {
+    "name": "SKS Veterinary Hospital · Peelamedu",
+    "city": "Coimbatore",
+    "address": "5th Street, Bharathi Colony Road, Peelamedu, Coimbatore 641004",
+    "phone": "+918680070014",
+    "lat": 11.0267641,
+    "lng": 76.9946914,
+    "summary": "Consultations, imaging, dental care and surgery. Select Peelamedu when requesting a visit.",
+    "source": "https://www.skspethospital.com/peelamedu/",
+    "booking": "https://www.skspethospital.com/request-appointment/"
+  },
+  {
+    "name": "Cotton City Pets Poly Clinic",
+    "city": "Coimbatore",
+    "address": "177, Alagesan Road, Saibaba Colony, Coimbatore 641011",
+    "phone": "+918300114003",
+    "lat": 11.0227495,
+    "lng": 76.9455979,
+    "summary": "Checkups, vaccination, dental care and ultrasound in Saibaba Colony.",
+    "source": "https://threebestrated.in/veterinary-hospitals-in-coimbatore-tn",
+    "booking": ""
+  },
+  {
+    "name": "Sanchu Animal Hospital · Coimbatore",
+    "city": "Coimbatore",
+    "address": "First floor, 316-2, Shree Padmavathi Tower, Mettupalayam Main Road, near Ganga Hospital, Coimbatore 641043",
+    "phone": "+919940549831",
+    "lat": null,
+    "lng": null,
+    "summary": "Diagnostics, vaccination and surgery. Request a callback for a routine visit or call for urgent care.",
+    "source": "https://www.sanchuanimalhospital.com/locations",
+    "booking": "https://www.sanchuanimalhospital.com/book-appointment?location=coimbatore&source=location-card"
+  },
+  {
+    "name": "Government Veterinary Polyclinic",
+    "city": "Coimbatore",
+    "address": "162, Ismail Street, Town Hall, Coimbatore 641001",
+    "phone": "+914222397614",
+    "lat": 10.9960195,
+    "lng": 76.9632324,
+    "summary": "Public veterinary clinic in Town Hall. Call to check walk-in hours and available services.",
+    "source": "https://www.360kovai.com/Government-Veterinary-Polyclinic/",
+    "booking": ""
+  },
+  {
+    "name": "Saran’s Pet Hospital",
+    "city": "Coimbatore",
+    "address": "20, Sree Murugan Nagar, near SPP Apartment, Saravanampatti, Coimbatore 641035",
+    "phone": "+919894078785",
+    "lat": 11.079254,
+    "lng": 77.0148308,
+    "summary": "Veterinary consultations in Saravanampatti. Call ahead to check availability for birds.",
+    "source": "https://www.bharatibiz.com/en/sarans-pet-hospital-098940-78785",
+    "booking": ""
+  },
+  {
+    "name": "Sara Pet/Vet Clinic & Pet Shop",
+    "city": "Coimbatore",
+    "address": "70/1, Lakshmipuram 5th Street, Kamarajar Road, opposite RHR Hotel, Coimbatore 641004",
+    "phone": "+916384053035",
+    "lat": 11.0208391,
+    "lng": 77.0218629,
+    "summary": "Local veterinary clinic and pet supplies. Call to check when the vet is available.",
+    "source": "https://doczone.in/tamilnadu/coimbatore/veterinarian/sara-pet-vet-clinic-pet-shop",
+    "booking": ""
+  },
+  {
+    "name": "SKS Veterinary Hospital · Odakkadu",
+    "city": "Tiruppur",
+    "address": "145, College Road, KNP Puram, Odakkadu, Tiruppur 641602",
+    "phone": "+918680070005",
+    "lat": null,
+    "lng": null,
+    "summary": "Preventive visits, lab tests, dental care and surgery. Select Odakkadu on the hospital form.",
+    "source": "https://www.skspethospital.com/odakkadu/",
+    "booking": "https://www.skspethospital.com/request-appointment/"
+  },
+  {
+    "name": "SS Pet Hospital · Ellis Nagar",
+    "city": "Madurai",
+    "address": "33, 70 Feet Road, Ellis Nagar, Madurai 625016",
+    "phone": "+917010402770",
+    "lat": 9.9165815,
+    "lng": 78.0983563,
+    "summary": "Pet consultations and follow-up visits. Ask for Ellis Nagar on the shared booking line.",
+    "source": "https://www.sspetclinic.com/contact/",
+    "booking": ""
+  },
+  {
+    "name": "SS Pet Hospital · Kannanenthal",
+    "city": "Madurai",
+    "address": "1172, Iyer Bungalow Moondrumavadi Main Road, Meenakshi Nagar, Kannanenthal, Madurai 625014",
+    "phone": "+917010402770",
+    "lat": 9.9635579,
+    "lng": 78.1404759,
+    "summary": "Consultations and diagnostics. Specify Kannanenthal and your pet’s species when calling.",
+    "source": "https://www.sspetclinic.com/",
+    "booking": ""
+  },
+  {
+    "name": "SKS Veterinary Hospital · Valasaravakkam",
+    "city": "Chennai",
+    "address": "135, Kamarajar Street, Indira Nagar, Valasaravakkam, Chennai 600087",
+    "phone": "+918680070007",
+    "lat": 13.0409547,
+    "lng": 80.1772306,
+    "summary": "Veterinary checkups, diagnostics, vaccinations and surgery. Choose Valasaravakkam for this branch.",
+    "source": "https://www.skspethospital.com/valasaravakkam/",
+    "booking": "https://www.skspethospital.com/request-appointment/"
+  }
+]

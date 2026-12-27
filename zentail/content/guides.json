@@ -1,0 +1,58 @@
+[
+  {
+    "name": "A walk led by scent",
+    "species": "dog",
+    "summary": "Give your dog a few minutes to choose what to investigate.",
+    "body": "Pick a familiar, quiet route. In a safe spot away from traffic, keep the lead loose and wait while your dog sniffs. Watch the nose and ears to see which scents hold their attention.\n\nLet your dog move on when ready. Try the same stretch another morning. A breeze, a shower or a passing animal can change which spots are interesting.\n\nFor an indoor version, let your dog watch you tuck a favourite toy behind a cushion. Invite them to find it, then try a slightly harder hiding place. Stop while the game is still fun.",
+    "source": "https://www.dogstrust.org.uk/dog-advice/life-with-your-dog/enrichment/enrichment-activities-for-dogs"
+  },
+  {
+    "name": "Let your cat catch the toy",
+    "species": "cat",
+    "summary": "Use a wand toy to turn a few spare minutes into a hunt.",
+    "body": "Choose a clear patch of floor with good grip. Check that the toy is intact, then draw it slowly away from your cat. Pause by a corner or behind a box.\n\nGive your cat time to crouch and watch. Change direction, pause again and let them catch the toy several times. If they walk away, the game is over.\n\nPack the wand and string away after play. Try another short round near dawn or dusk to see which time your cat prefers.",
+    "source": "https://www.cats.org.uk/cats-blog/how-to-make-fishing-rod-toy"
+  },
+  {
+    "name": "Room to hop and hide",
+    "species": "rabbit",
+    "summary": "Connect rest, exercise and feeding areas so rabbits can choose where to spend time.",
+    "body": "Walk through the space from a rabbit’s point of view. A bonded pair needs permanent access to a secure exercise area, with enough room to run, stretch and stand upright. A hutch alone is too small.\n\nGive each rabbit a place to retreat. Arrange wide tunnels with clear exits and leave a route around them. Cover slippery floors with a secure, washable surface.\n\nRefresh feeding hay and water daily and remove soiled bedding. Sit quietly nearby to see where each rabbit feels comfortable eating and resting. Move crowded resources further apart.",
+    "source": "https://www.bluecross.org.uk/advice/rabbit/wellbeing-and-care/caring-for-your-rabbit"
+  },
+  {
+    "name": "A cleaner morning perch",
+    "species": "bird",
+    "summary": "Make fresh dishes and a clean liner part of your bird’s morning routine.",
+    "body": "Before changing the liner, look at what is left in the food bowl and on the tray. Seed husks can make an empty dish look full.\n\nWash food and water dishes daily, rinse them thoroughly and refill with fresh water and the bird’s usual food. Check again if a bird bathes in the bowl or drops food into it.\n\nReplace plain paper beneath the grate and check for soiled perches or frayed toys. Keep cleaning sprays and fumes away from birds. Wash your hands when you finish.",
+    "source": "https://vcahospitals.com/know-your-pet/cage-hygiene"
+  },
+  {
+    "name": "Read the water in your tank",
+    "species": "fish",
+    "summary": "Keep a short record of water quality in a freshwater aquarium.",
+    "body": "Watch the fish before feeding. Check that water is flowing through the filter and that the thermometer reads within the range for your species. Note changes in how fish swim or gather.\n\nUse an aquarium test kit to record ammonia, nitrite, nitrate and pH at least weekly in an established tank. Test more often during setup and after changes to the stock.\n\nPlan partial water changes around those readings and the species you keep. Treat fresh tap water and match the temperature before adding it. To clean filter media, gently rinse it in water removed from the tank so the useful bacteria survive.",
+    "source": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-set-up-and-look-after-a-freshwater-tank-aquarium/"
+  },
+  {
+    "name": "A tunnel made for exploring",
+    "species": "small-mammal",
+    "summary": "Build a safe route for a guinea pig, hamster or gerbil using plain cardboard.",
+    "body": "Choose clean cardboard without tape, staples or loose string. Make an arch wide enough for the animal to turn around freely. Keep both ends open and set it on a stable surface.\n\nPlace the arch beside a familiar shelter. Use a little of the animal’s usual food to encourage exploration. Wait until a sleeping hamster wakes naturally.\n\nSupervise the first few visits. Replace damp or damaged cardboard. Leave established burrows intact and keep each animal in its usual habitat. Syrian hamsters need their own space, while guinea pigs and gerbils need compatible companions of their own kind.",
+    "source": "https://www.bluecross.org.uk/advice/pets/enrichment-for-small-pets"
+  },
+  {
+    "name": "Check both ends of the habitat",
+    "species": "reptile",
+    "summary": "A single temperature reading can hide a problem at the other end of a vivarium.",
+    "body": "Get the day and night temperature, humidity and lighting needs for your exact species from a reptile vet. Run the enclosure before the animal arrives and record a full day and night of readings.\n\nUse separate thermometers in the warm and cool areas and a humidity gauge where the animal spends time. Check readings daily against the target ranges. Make sure the reptile can move between warmth, shade and shelter.\n\nCheck that the thermostat works, heat sources are guarded and lamps are secure. Keep a record of UVB lamp changes where needed. Ask a reptile vet for help if readings stay outside the recommended range.",
+    "source": "https://www.msdvetmanual.com/all-other-pets/reptiles/providing-a-home-for-a-reptile"
+  },
+  {
+    "name": "Walk the paddock each day",
+    "species": "horse",
+    "summary": "Start at the water trough and follow the fence line before checking the shelter.",
+    "body": "Look at each horse as you enter the field. Check for easy access to fresh water and make sure automatic troughs refill. Clean out debris and check the water again later in the day.\n\nWalk the perimeter. Look for loose wire, splintered rails, damaged gates, rubbish or unfamiliar plants. Keep horses away from hazards until they are addressed.\n\nInspect the shelter and the footing around busy gateways. Watch the group move between shade, forage and water. If one horse blocks the others, arrange extra access points.",
+    "source": "https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/pasture-management/"
+  }
+]
