@@ -1,180 +1,239 @@
-import "@fontsource/dm-sans/latin-400.css";
-import "@fontsource/dm-sans/latin-500.css";
-import "@fontsource/dm-sans/latin-600.css";
-import "@fontsource/dm-sans/latin-700.css";
-import "@fontsource/dm-sans/latin-800.css";
-import "@fontsource/manrope/latin-400.css";
-import "@fontsource/manrope/latin-500.css";
-import "@fontsource/manrope/latin-600.css";
-import "@fontsource/manrope/latin-700.css";
-import "@fontsource/manrope/latin-800.css";
-import React, { useEffect, useState } from "react";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fredoka";
+import { useEffect, useState } from "react";
+import {
+  Archive,
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesCombined,
+  ChevronRight,
+  History,
+  Inbox,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  PanelsTopLeft,
+  PawPrint,
+  ShoppingBag,
+  UsersRound,
+} from "lucide-react";
 import { api } from "../lib/api";
-import { Icon, useResource, ResourceState } from "./ui";
-import Dashboard, { Analytics } from "./Dashboard";
+import { Modal, ResourceState, useResource } from "./ui";
 import Bookings from "./Bookings";
 import Catalog from "./Catalog";
+import Dashboard, { Analytics } from "./Dashboard";
+import { Directory, Site } from "./Editor";
+import Operations from "./Operations";
 import "./admin.css";
-const navigation = [
-  ["/admin", "grid", "Overview"],
-  ["/admin/bookings", "calendar", "Appointments"],
-  ["/admin/products", "box", "Products"],
-  ["/admin/breeds", "paw", "Breed guide"],
-  ["/admin/analytics", "chart", "Analytics"],
+
+const sections = [
+  [
+    "Workspace",
+    [
+      ["", "Overview", LayoutDashboard],
+      ["bookings", "Appointments", CalendarDays],
+      ["messages", "Inbox", Inbox],
+    ],
+  ],
+  [
+    "Website",
+    [
+      ["site", "Site editor", PanelsTopLeft],
+      ["clinics", "Clinics", MapPin],
+      ["guides", "Care guides", BookOpen],
+      ["breeds", "Breed library", PawPrint],
+      ["products", "Shop links", ShoppingBag],
+    ],
+  ],
+  [
+    "Management",
+    [
+      ["analytics", "Analytics", ChartNoAxesCombined],
+      ["users", "People", UsersRound],
+      ["audit", "Activity log", History],
+      ["archive", "Archive", Archive],
+    ],
+  ],
 ];
+const current =
+  location.pathname === "/add-product"
+    ? "archive"
+    : location.pathname.split("/")[2] || "";
+const title =
+  sections
+    .flatMap(([, items]) => items)
+    .find(([key]) => key === current)?.[1] || "Admin";
+
+function Navigation({ onLogout, busy }) {
+  return (
+    <nav aria-label="Administration">
+      {sections.map(([group, links]) => (
+        <div key={group}>
+          <h2 className="za-eyebrow">{group}</h2>
+          {links.map(([key, label, Icon]) => (
+            <a
+              key={key}
+              href={key ? "/admin/" + key : "/admin"}
+              aria-current={current === key ? "page" : undefined}
+            >
+              <Icon size={18} aria-hidden />
+              {label}
+            </a>
+          ))}
+        </div>
+      ))}
+      <button disabled={busy} onClick={onLogout}>
+        <LogOut size={18} aria-hidden />
+        {busy ? "Signing out…" : "Sign out"}
+      </button>
+    </nav>
+  );
+}
+
+function Workspace({ user }) {
+  switch (current) {
+    case "":
+      return <Dashboard user={user} />;
+    case "bookings":
+      return <Bookings />;
+    case "analytics":
+      return <Analytics />;
+    case "site":
+      return <Site />;
+    case "clinics":
+    case "guides":
+    case "breeds":
+    case "products":
+      return <Directory kind={current} />;
+    case "users":
+    case "messages":
+    case "audit":
+      return <Operations kind={current} />;
+    case "archive":
+      return (
+        <Catalog
+          kind={
+            new URLSearchParams(location.search).get("library") === "breeds"
+              ? "breeds"
+              : "products"
+          }
+        />
+      );
+    default:
+      return (
+        <div className="za-state">
+          <h1>Page unavailable</h1>
+          <a href="/admin">Back to overview</a>
+        </div>
+      );
+  }
+}
+
 export default function AdminApp() {
-  const path = location.pathname;
-  const current = path === "/add-product" ? "/admin/products" : path;
   const session = useResource("/api/session-user");
-  const [menu, setMenu] = useState(false),
-    [logoutError, setLogoutError] = useState(""),
-    [leaving, setLeaving] = useState(false);
+  const user = session.data?.user;
+  const [menu, setMenu] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
-    document.title = `${navigation.find((n) => n[0] === current)?.[2] || "Admin"} · ZenTail`;
+    document.title = title + " · ZenTail Admin";
     document.body.classList.add("zentail-admin-body");
     return () => document.body.classList.remove("zentail-admin-body");
-  }, [current]);
+  }, []);
+
   async function logout() {
-    setLeaving(true);
+    setBusy(true);
+    setMenu(false);
     try {
       await api("/api/user/logout", { method: "POST", body: {} });
-      location.assign("/");
-    } catch (e) {
-      setLogoutError(e.message);
-      setLeaving(false);
+      location.replace("/");
+    } catch (err) {
+      setLogoutError(err.message);
+      setBusy(false);
     }
   }
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e) => {
-      if (e.key === "Escape") setMenu(false);
-    };
-    addEventListener("keydown", close);
-    return () => removeEventListener("keydown", close);
-  }, [menu]);
-  const user = session.data?.user || session.data;
+
+  const nav = <Navigation onLogout={logout} busy={busy} />;
   return (
     <div className="za-app">
       <a className="za-skip" href="#za-main">
         Skip to content
       </a>
-      <aside
-        id="za-navigation"
-        className={`za-sidebar ${menu ? "za-sidebar-open" : ""}`}
-      >
-        <a href="/admin" className="za-brand">
-          <span className="za-brand-mark">
-            <Icon name="paw" size={27} />
-          </span>
-          <span>
-            ZenTail<small>CARE WORKSPACE</small>
-          </span>
-        </a>
-        <div className="za-workspace-label">
-          <span className="za-status-dot" />
-          Clinic administration
-        </div>
-        <nav aria-label="Administration">
-          {navigation.map(([href, icon, label]) => (
-            <a
-              key={href}
-              href={href}
-              className={current === href ? "za-active" : ""}
-              aria-current={current === href ? "page" : undefined}
-              onClick={() => setMenu(false)}
-            >
-              <Icon name={icon} />
-              {label}
-              {current === href && <span className="za-active-dot" />}
+      <ResourceState resource={session}>
+        {user?.role !== "admin" ? (
+          <div className="za-state">
+            <h1>Administrator access required</h1>
+            <a className="za-btn" href="/login">
+              Sign in
             </a>
-          ))}
-        </nav>
-        <div className="za-sidebar-bottom">
-          <div className="za-sidebar-note">
-            <Icon name="paw" size={24} />
-            <p>
-              For the people
-              <br />
-              who care for pets.
-            </p>
           </div>
-          <a href="/home">
-            <Icon name="arrow" />
-            View public site
-          </a>
-          <button onClick={logout} disabled={leaving}>
-            <Icon name="logout" />
-            {leaving ? "Signing out…" : "Sign out"}
-          </button>
-        </div>
-      </aside>
-      <div className="za-workspace">
-        <header className="za-topbar">
-          <button
-            className="za-mobile-menu za-icon-btn"
-            aria-label={menu ? "Close navigation" : "Open navigation"}
-            aria-expanded={menu}
-            aria-controls="za-navigation"
-            onClick={() => setMenu(!menu)}
-          >
-            <Icon name={menu ? "close" : "grid"} />
-          </button>
-          <span className="za-breadcrumb">
-            Workspace <span>/</span>{" "}
-            <strong>
-              {navigation.find((n) => n[0] === current)?.[2] || "Admin"}
-            </strong>
-          </span>
-          <div className="za-account">
-            <span className="za-account-avatar">
-              {(user?.name || "A")[0].toUpperCase()}
-            </span>
-            <div>
-              <strong>{user?.name || "Administrator"}</strong>
-              <small>Clinic team</small>
-            </div>
-          </div>
-        </header>
-        <main id="za-main" className="za-main">
-          <p role="alert" className="za-error-text">
-            {logoutError}
-          </p>
-          <ResourceState resource={session}>
-            {user?.role === "admin" ? (
-              current === "/admin" ? (
-                <Dashboard />
-              ) : current === "/admin/bookings" ? (
-                <Bookings />
-              ) : current === "/admin/products" ? (
-                <Catalog key="products" kind="products" />
-              ) : current === "/admin/breeds" ? (
-                <Catalog key="breeds" kind="breeds" />
-              ) : current === "/admin/analytics" ? (
-                <Analytics />
-              ) : (
-                <div className="za-state">
-                  <h1>Page not found</h1>
-                  <a href="/admin">Back to overview</a>
-                </div>
-              )
-            ) : (
-              <div className="za-state">
-                <h1>Administrator access required</h1>
-                <p>
-                  Sign in with an administrator account to use this workspace.
-                </p>
-                <a className="za-btn" href="/">
-                  Go to sign in
-                </a>
-              </div>
+        ) : (
+          <>
+            <aside className="za-sidebar">
+              <a className="za-brand" href="/admin">
+                <img
+                  alt=""
+                  src="/static/pets/mark.svg"
+                  width="36"
+                  height="36"
+                />
+                ZenTail
+              </a>
+              {nav}
+            </aside>
+            {menu && (
+              <Modal title="Administration" onClose={() => setMenu(false)}>
+                {nav}
+              </Modal>
             )}
-          </ResourceState>
-          <footer className="za-footer">
-            <span>ZenTail · Care, thoughtfully connected.</span>
-            <a href="/privacy">Privacy</a>
-          </footer>
-        </main>
-      </div>
+            <div className="za-workspace">
+              <header className="za-topbar">
+                <button
+                  className="za-mobile-menu za-icon-btn"
+                  aria-label="Open navigation"
+                  aria-haspopup="dialog"
+                  onClick={() => setMenu(true)}
+                >
+                  <Menu size={22} />
+                </button>
+                <div className="za-breadcrumb">
+                  <a href="/admin">Admin</a>
+                  <ChevronRight size={15} aria-hidden />
+                  <strong>{title}</strong>
+                </div>
+                <a
+                  className="za-text-btn"
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View site <ArrowUpRight size={17} aria-hidden />
+                </a>
+                <span
+                  className="za-account"
+                  title={user.name}
+                  aria-label={user.name}
+                >
+                  {user.name?.slice(0, 1).toUpperCase() || "A"}
+                </span>
+              </header>
+              <main id="za-main" className="za-main">
+                <p className="za-error-text" role="alert">
+                  {logoutError}
+                </p>
+                <Workspace user={user} />
+                <footer className="za-footer">
+                  <span>ZenTail Admin</span>
+                  <a href="/privacy">Privacy</a>
+                </footer>
+              </main>
+            </div>
+          </>
+        )}
+      </ResourceState>
     </div>
   );
 }

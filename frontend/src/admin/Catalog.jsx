@@ -197,12 +197,20 @@ export default function Catalog({ kind }) {
     <>
       <div className="za-page-heading">
         <div>
-          <p className="za-eyebrow">Content library</p>
-          <h1>{isBreed ? "Breed guide" : "Product catalog"}</h1>
+          <p className="za-eyebrow">Archive</p>
+          <h1>{isBreed ? "Archived breeds" : "Archived products"}</h1>
           <p>
-            {isBreed
-              ? "Help pet owners understand their companions."
-              : "Thoughtfully chosen essentials for healthier pets."}
+            These records belong to the previous catalog. Changes here do not
+            update the website.
+            <br />
+            <a
+              className="za-text-btn"
+              href={
+                isBreed ? "/admin/archive" : "/admin/archive?library=breeds"
+              }
+            >
+              View archived {isBreed ? "products" : "breeds"} →
+            </a>
           </p>
         </div>
         <button
@@ -303,9 +311,8 @@ export default function Catalog({ kind }) {
           <form noValidate onSubmit={save}>
             <div className="za-modal-body">
               <p className="za-muted">
-                Publish accurate information to the public{" "}
-                {isBreed ? "breed guide" : "catalog"}. All fields are required
-                unless marked optional.
+                Add a record to the archive. All fields are required unless
+                marked optional.
               </p>
               <div className="za-form-grid">
                 {fields.map(([name, label]) => (
@@ -417,8 +424,7 @@ export default function Catalog({ kind }) {
           <div className="za-modal-body">
             <p>
               <strong>{deleting.name}</strong> will be permanently removed from
-              the public {isBreed ? "breed guide" : "catalog"}. This cannot be
-              undone.
+              the archive. This cannot be undone.
             </p>
             <p className="za-error-text" role="alert">
               {error}

@@ -215,7 +215,21 @@ export function useListState() {
     [page, setPage] = useState(Math.max(1, Number(params.get("page")) || 1));
   useEffect(() => {
     const p = new URLSearchParams();
-    if (query) p.set("q", query);
+    if (
+      query &&
+      ![
+        "/admin/users",
+        "/admin/messages",
+        "/admin/audit",
+        "/admin/bookings",
+      ].includes(location.pathname)
+    )
+      p.set("q", query);
+    if (
+      location.pathname === "/admin/archive" &&
+      params.get("library") === "breeds"
+    )
+      p.set("library", "breeds");
     if (filter !== "all") p.set("status", filter);
     if (page > 1) p.set("page", page);
     history.replaceState(null, "", location.pathname + (p.size ? "?" + p : ""));
@@ -247,3 +261,64 @@ export const statusOf = (a) =>
     : a.status === "confirmed" && a.consulted
       ? "consulted"
       : String(a.status || "pending").toLowerCase();
+
+export function ConfirmAction({
+  title,
+  action,
+  children,
+  onClose,
+  onConfirm,
+  danger = true,
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title={title} onClose={onClose} busy={busy}>
+      <div className="za-modal-body">
+        <p>{children}</p>
+        <p role="alert" className="za-error-text">
+          {error}
+        </p>
+      </div>
+      <div className="za-modal-actions">
+        <button
+          className="za-btn za-secondary"
+          disabled={busy}
+          onClick={onClose}
+        >
+          Cancel
+        </button>
+        <button
+          className={danger ? "za-btn za-danger" : "za-btn"}
+          disabled={busy}
+          onClick={submit}
+        >
+          {busy ? "Saving…" : action}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function useUnsavedChanges(dirty) {
+  useEffect(() => {
+    if (!dirty) return;
+    const guard = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    addEventListener("beforeunload", guard);
+    return () => removeEventListener("beforeunload", guard);
+  }, [dirty]);
+}
