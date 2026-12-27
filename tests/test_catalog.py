@@ -19,7 +19,7 @@ def product(**updates):
     }
 
 
-def test_numeric_and_objectid_products_can_be_read(client, db):
+def test_numeric_and_objectid_products_can_be_read(client, db, admin_headers):
     for identifier in [17, uuid4()]:
         db.products.insert_one({"_id": identifier, **product()})
         response = client.get(f"/api/products/{identifier}")

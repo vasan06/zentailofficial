@@ -1,14 +1,15 @@
 .zentail-admin-body {
   margin: 0;
-  background: #f4f8f7;
-  color: #223b39;
+  background: #fffbf4;
+  color: #182f32;
 }
 .za-app {
-  --teal: #176a62;
-  --ink: #223b39;
-  --muted: #657b77;
-  --line: #e0eae6;
-  font-family: "DM Sans", sans-serif;
+  --teal: #006d65;
+  --ink: #182f32;
+  --muted: #526669;
+  --line: #e5e5dd;
+  font-family: "DM Sans Variable", sans-serif;
+  overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
@@ -53,177 +54,25 @@
 .za-app h1,
 .za-app h2,
 .za-app h3 {
-  font-family: Manrope, sans-serif;
+  font-family: "Fredoka Variable", sans-serif;
 }
 .za-app h1 {
-  font-size: 40px;
+  font-size: 42px;
   line-height: 1.22;
-  letter-spacing: -1.6px;
-  font-weight: 750;
+  letter-spacing: -1px;
+  font-weight: 600;
 }
 .za-app h2 {
-  font-size: 21px;
+  font-size: 24px;
+  font-weight: 550;
   letter-spacing: -0.6px;
 }
 .za-app h3 {
-  font-size: 16px;
-}
-.za-sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 238px;
-  padding: 36px 23px 24px;
-  background: #fff;
-  border-right: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  z-index: 20;
-}
-.za-brand {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  font-family: Manrope, sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  color: var(--teal) !important;
-}
-.za-brand-mark {
-  background: #e3f2ec;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  width: 43px;
-  height: 45px;
-}
-.za-brand small {
-  font-family: "DM Sans", sans-serif;
-  display: block;
-  font-size: 8px;
-  letter-spacing: 2.1px;
-  color: var(--muted);
-  margin-top: -3px;
-}
-.za-workspace-label {
-  font-size: 11px;
-  margin: 43px 0 17px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.za-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4c9972;
-}
-.za-sidebar nav {
-  display: grid;
-  gap: 7px;
-}
-.za-sidebar nav a {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  padding: 13px 12px;
-  border-radius: 8px;
-  color: #687c78;
-  font-weight: 500;
-}
-.za-sidebar nav a:hover {
-  background: #f1f7f4;
-}
-.za-sidebar nav a.za-active {
-  background: #e4f2ec;
-  color: #176a62;
-  font-weight: 700;
-}
-.za-active-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--teal);
-  margin-left: auto;
-}
-.za-sidebar-bottom {
-  margin-top: auto;
-}
-.za-sidebar-bottom > a,
-.za-sidebar-bottom > button {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-  padding: 12px;
-  width: 100%;
-  border: 0;
-  background: none;
-  color: #687c78;
-  text-align: left;
-}
-.za-sidebar-note {
-  border: 1px solid #e0ebe5;
-  border-radius: 11px;
-  padding: 18px;
-  margin: 30px 0 15px;
-  color: #5c8475;
-  background: #f5faf7;
-}
-.za-sidebar-note p {
-  margin-top: 9px;
-  font-size: 12px;
-}
-.za-workspace {
-  margin-left: 238px;
-}
-.za-topbar {
-  height: 86px;
-  padding: 0 42px;
-  background: #fff;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.za-breadcrumb {
-  font-size: 12px;
-  color: var(--muted);
-}
-.za-breadcrumb span {
-  margin: 0 12px;
-  color: #aebbb5;
-}
-.za-breadcrumb strong {
-  color: var(--ink);
-  font-weight: 500;
-}
-.za-account {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.za-account-avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  background: #e6eee5;
-  border-radius: 50%;
-  color: #467166;
-  font-weight: 600;
-}
-.za-account strong,
-.za-account small {
-  display: block;
-  font-size: 12px;
-}
-.za-account small {
-  color: var(--muted);
-  font-size: 10px;
+  font-size: 18px;
+  font-weight: 540;
 }
 .za-main {
-  max-width: 1510px;
+  max-width: 1440px;
   margin: auto;
   padding: 37px 42px 0;
 }
@@ -237,9 +86,9 @@
 .za-eyebrow {
   text-transform: uppercase;
   letter-spacing: 1.7px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  color: #648378;
+  color: #30645c;
   margin-bottom: 10px !important;
 }
 .za-page-heading > div > p:last-child {
@@ -254,11 +103,11 @@
   border: 1px solid transparent;
   background: var(--teal);
   color: #fff !important;
-  border-radius: 7px;
+  border-radius: 100px;
   min-height: 42px;
   padding: 10px 17px;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .za-btn:hover {
@@ -279,7 +128,7 @@
   border: 0;
   background: none;
   color: var(--teal) !important;
-  font-size: 12px;
+  font-size: 13px;
   padding: 7px 0;
   font-weight: 600;
 }
@@ -294,22 +143,10 @@
   padding: 10px;
   color: var(--ink);
 }
-.za-metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
-  margin-bottom: 26px;
-}
-.za-metric {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 21px;
-}
-.za-metric .za-row {
+.za-row {
   color: #657c76;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
 }
 .za-metric:nth-child(2) {
   background: #fff3ef;
@@ -320,7 +157,7 @@
 }
 .za-metric strong {
   display: block;
-  font-family: Manrope, sans-serif;
+  font-family: "Fredoka Variable", sans-serif;
   font-size: 34px;
   margin: 12px 0 3px;
   font-weight: 700;
@@ -328,7 +165,7 @@
 }
 .za-metric small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 .za-row {
   display: flex;
@@ -345,7 +182,7 @@
 }
 .za-panel {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   background: #fff;
   overflow: hidden;
 }
@@ -359,54 +196,12 @@
 .za-panel-heading .za-eyebrow {
   margin-bottom: 5px !important;
 }
-.za-queue-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 19px 24px;
-  border-top: 1px solid #eef2ef;
-}
-.za-queue-item:hover {
-  background: #f5faf7;
-}
-.za-queue-avatar,
-.za-pet-mark {
-  background: #eaf3ec;
-  color: #52786b;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  width: 42px;
-  height: 44px;
-  flex-shrink: 0;
-  font-weight: 600;
-}
-.za-queue-urgent {
-  background: #fbe5de;
-  color: #aa5b46;
-}
-.za-queue-item strong,
-.za-queue-item span:not(.za-queue-avatar):not(.za-badge) {
-  display: block;
-}
-.za-queue-item strong {
-  font-size: 13px;
-}
-.za-queue-item div > span {
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 3px;
-}
-.za-queue-time {
-  margin-left: auto;
-  text-align: right;
-}
-.za-queue-time .za-badge {
+.za-badge {
   margin-top: 6px;
 }
 .za-badge {
   display: inline-flex;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: capitalize;
   border-radius: 5px;
@@ -431,74 +226,12 @@
   background: #fce6df;
   color: #a6533f;
 }
-.za-care-note {
-  padding: 28px;
-  background: #dfeee4;
-  border-radius: 12px;
-  overflow: hidden;
-  position: relative;
-  color: #315f4c;
-  min-height: 307px;
-}
-.za-care-note > svg {
-  margin-bottom: 20px;
-}
-.za-care-note h2 {
-  font-size: 25px;
-  line-height: 1.4;
-}
-.za-care-note > p:not(.za-eyebrow) {
-  font-size: 12px;
-  max-width: 270px;
-  margin: 14px 0 20px;
-  color: #5b7b68;
-}
-.za-care-line {
-  display: flex;
-  gap: 10px;
-  position: absolute;
-  right: -15px;
-  top: 30px;
-  transform: rotate(-25deg);
-  opacity: 0.2;
-  pointer-events: none;
-}
-.za-care-line span {
-  height: 100px;
-  width: 60px;
-  border: 1px solid #678d70;
-  border-radius: 100%;
-}
-.za-traffic-values {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0 24px 25px;
-  gap: 20px;
-}
-.za-traffic-values > div {
-  padding: 12px 0;
-  border-right: 1px solid var(--line);
-}
-.za-traffic-values > div:last-child {
-  border: 0;
-}
-.za-traffic-values span {
-  font-size: 12px;
-  color: var(--muted);
-}
-.za-traffic-values strong {
-  display: block;
-  font-family: Manrope, sans-serif;
-  font-size: 29px;
-  font-weight: 650;
-  margin-top: 8px;
-}
 .za-footer {
   display: flex;
   justify-content: space-between;
   padding: 35px 0 24px;
-  font-size: 10px;
-  color: #748b81;
+  font-size: 11px;
+  color: #526669;
   gap: 16px;
 }
 .za-toolbar {
@@ -540,7 +273,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .za-filter select {
@@ -568,7 +301,7 @@
 }
 .za-booking-main > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 7px;
 }
 .za-booking-main > p span {
@@ -579,7 +312,7 @@
   margin-top: 13px;
 }
 .za-urgent-label {
-  font-size: 10px;
+  font-size: 11px;
   color: #a2533f;
 }
 .za-contact {
@@ -594,7 +327,7 @@
 .za-booking-date {
   display: grid;
   gap: 5px;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .za-booking-date span {
@@ -616,7 +349,7 @@
   align-items: center;
   gap: 15px;
   padding: 20px 24px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .za-pagination > div {
@@ -654,7 +387,7 @@
   position: absolute;
   left: 12px;
   bottom: 12px;
-  font-size: 10px;
+  font-size: 11px;
   border-radius: 5px;
   background: #fff;
   padding: 4px 9px;
@@ -668,11 +401,11 @@
   flex: 1;
 }
 .za-catalog-info .za-eyebrow {
-  font-size: 9px;
+  font-size: 11px;
   margin-bottom: 6px !important;
 }
 .za-catalog-info .za-muted {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 6px;
 }
 .za-catalog-info > .za-text-btn {
@@ -685,7 +418,7 @@
   margin: 13px 0 6px;
 }
 .za-description {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   margin-top: 12px !important;
   display: -webkit-box;
@@ -715,7 +448,7 @@
 .za-error-text,
 .za-field-error {
   color: #a83f37;
-  font-size: 12px;
+  font-size: 13px;
 }
 .za-error-text:empty,
 .za-notice:empty {
@@ -733,14 +466,16 @@
 }
 .za-modal {
   border: 1px solid #d6e2da;
-  border-radius: 13px;
+  border-radius: 20px;
   padding: 0;
-  width: min(640px, calc(100% - 32px));
+  width: min(680px, calc(100% - 32px));
   max-height: 90vh;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
   box-shadow: 0 25px 100px #133f3333;
   color: var(--ink);
   font:
-    14px/1.5 "DM Sans",
+    14px/1.5 "DM Sans Variable",
     sans-serif;
 }
 .za-modal::backdrop {
@@ -771,7 +506,7 @@
 }
 .za-form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px 18px;
   margin-top: 24px;
 }
@@ -785,10 +520,11 @@
   grid-column: 1/-1;
 }
 .za-field label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .za-field input,
+.za-field select,
 .za-field textarea {
   border: 1px solid #cfded5;
   border-radius: 6px;
@@ -802,28 +538,28 @@
   border-color: #b24e43;
 }
 .za-field small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .za-field-error {
-  font-size: 10px;
+  font-size: 11px;
   min-height: 15px;
 }
 .za-analytics-total {
   padding: 28px;
-  border-radius: 12px;
+  border-radius: 20px;
   background: #dfeee4;
   margin-bottom: 24px;
   color: #315f4c;
 }
 .za-analytics-total strong {
   display: block;
-  font-family: Manrope, sans-serif;
+  font-family: "Fredoka Variable", sans-serif;
   font-size: 52px;
   margin: 5px 0;
 }
 .za-analytics-total p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .za-bar-row {
   padding: 0 24px 24px;
@@ -831,7 +567,7 @@
 .za-bar-row > div:first-child {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   gap: 18px;
   margin-bottom: 9px;
   overflow-wrap: anywhere;
@@ -855,7 +591,7 @@
   width: 22px;
   height: 22px;
   border: 2px solid #d5e5db;
-  border-top-color: #176a62;
+  border-top-color: #006d65;
   border-radius: 50%;
   animation: za-spin 1s linear infinite;
 }
@@ -893,27 +629,11 @@
   }
 }
 @media (max-width: 1150px) {
-  .za-sidebar {
-    width: 205px;
-    padding: 30px 16px;
-  }
-  .za-workspace {
-    margin-left: 205px;
-  }
   .za-main {
     padding: 28px 25px 0;
   }
-  .za-topbar {
-    padding: 0 25px;
-  }
   .za-dashboard-grid {
     grid-template-columns: 1fr;
-  }
-  .za-care-note {
-    min-height: 240px;
-  }
-  .za-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .za-catalog-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -935,38 +655,8 @@
   }
 }
 @media (max-width: 760px) {
-  .za-sidebar {
-    display: none;
-    top: 70px;
-    width: 245px;
-    box-shadow: 12px 0 40px #173b3422;
-  }
-  .za-sidebar-open {
-    display: flex;
-  }
-  .za-workspace {
-    margin-left: 0;
-  }
-  .za-mobile-menu {
-    display: grid;
-  }
-  .za-topbar {
-    height: 70px;
-    padding: 0 18px;
-    gap: 10px;
-    position: sticky;
-    top: 0;
-    z-index: 21;
-  }
   .za-breadcrumb {
     margin-right: auto;
-  }
-  .za-breadcrumb > span,
-  .za-breadcrumb > strong {
-    display: none;
-  }
-  .za-account small {
-    display: none;
   }
   .za-main {
     padding: 27px 18px 0;
@@ -980,24 +670,6 @@
     flex-direction: column;
     gap: 20px;
   }
-  .za-metrics {
-    gap: 12px;
-  }
-  .za-metric {
-    padding: 16px;
-  }
-  .za-metric .za-row {
-    font-size: 11px;
-  }
-  .za-metric .za-row svg {
-    display: none;
-  }
-  .za-metric strong {
-    font-size: 29px;
-  }
-  .za-metric small {
-    font-size: 9px;
-  }
   .za-panel-heading {
     padding: 20px 16px;
   }
@@ -1005,30 +677,7 @@
     font-size: 18px;
   }
   .za-panel-heading .za-text-btn {
-    font-size: 10px;
-  }
-  .za-queue-item {
-    padding: 16px;
-    gap: 10px;
-  }
-  .za-queue-item > svg {
-    display: none;
-  }
-  .za-queue-item div > span {
-    font-size: 9px;
-  }
-  .za-queue-time {
-    max-width: 110px;
-  }
-  .za-traffic-values {
-    padding: 0 16px 20px;
-    gap: 12px;
-  }
-  .za-traffic-values span {
-    font-size: 10px;
-  }
-  .za-traffic-values strong {
-    font-size: 24px;
+    font-size: 11px;
   }
   .za-toolbar {
     align-items: stretch;
@@ -1052,11 +701,6 @@
   }
   .za-booking-urgent {
     padding-left: 13px;
-  }
-  .za-pet-mark {
-    width: 34px;
-    height: 37px;
-    border-radius: 9px;
   }
   .za-booking-main {
     min-width: calc(100% - 48px);
@@ -1100,7 +744,7 @@
     padding: 7px 12px;
   }
   .za-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .za-modal-body {
     padding: 20px;
@@ -1109,15 +753,7 @@
   .za-modal-actions {
     padding: 16px 20px;
   }
-  .za-footer {
-    font-size: 9px;
-  }
-  .za-sidebar-note {
-    display: none;
-  }
-  .za-sidebar-bottom {
-    padding-top: 30px;
-  }
+
   .za-modal h2 {
     font-size: 19px;
   }
@@ -1126,10 +762,534 @@
   .za-catalog-grid {
     grid-template-columns: 1fr;
   }
-  .za-account > div {
+}
+/* Workspace shell */
+.za-app {
+  --rail: 244px;
+  --coral: #ff683e;
+  --mint: #daf1e8;
+}
+.za-workspace {
+  margin-left: var(--rail);
+}
+.za-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  overflow-y: auto;
+  background: #142f31;
+  color: white;
+  padding: 26px 20px;
+  scrollbar-width: thin;
+}
+.za-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 10px 27px;
+  letter-spacing: -0.8px;
+  font:
+    600 30px/1.25 "Fredoka Variable",
+    sans-serif;
+}
+.za-brand img {
+  background: #fffbf4;
+  border-radius: 50%;
+  padding: 4px;
+}
+.za-sidebar .za-eyebrow {
+  color: #a8c6c1;
+}
+.za-app nav {
+  display: grid;
+  gap: 24px;
+}
+.za-app nav .za-eyebrow {
+  font:
+    700 10px/1.3 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 1.55px;
+  padding-inline: 13px;
+}
+.za-app nav a,
+.za-app nav button {
+  color: inherit;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.za-app nav a:hover,
+.za-app nav button:hover {
+  background: #8faba626;
+}
+.za-app nav a[aria-current] {
+  background: var(--teal);
+  color: white;
+}
+.za-app nav a[aria-current]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #ffba76;
+  margin-left: auto;
+  border-radius: 50%;
+}
+.za-modal nav {
+  padding: 20px;
+}
+.za-modal:has(nav) {
+  max-width: 340px;
+}
+.za-topbar,
+.za-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.za-topbar {
+  border-bottom: 1px solid var(--line);
+  min-height: 72px;
+  padding: 12px 42px;
+  gap: 20px;
+}
+.za-breadcrumb {
+  color: var(--muted);
+  margin-right: auto;
+  font-size: 13px;
+}
+.za-breadcrumb strong {
+  color: var(--ink);
+}
+.za-account {
+  background: #ffd1b9;
+  color: #753a19;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-weight: 750;
+}
+.za-btn:hover {
+  box-shadow: 0 5px 14px #193c3710;
+}
+.za-text-btn:hover,
+.za-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.za-icon-btn:hover {
+  background: #ffede2;
+  border-radius: 12px;
+}
+.za-tag {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 3px !important;
+}
+.za-modal-actions,
+.za-modal-head {
+  position: sticky;
+  z-index: 1;
+  background: white;
+  flex-wrap: wrap;
+}
+.za-modal-head {
+  top: 0;
+  gap: 8px;
+}
+.za-modal-actions {
+  bottom: 0;
+}
+.za-modal textarea {
+  resize: vertical;
+}
+.za-modal .za-form-grid {
+  margin-top: 18px;
+  gap: 16px;
+}
+.za-form-grid .za-field:has([name="booking"]) {
+  grid-column: 1/-1;
+}
+.za-filter select {
+  max-width: min(240px, 60vw);
+}
+.za-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 28px;
+  margin-bottom: 24px;
+  background: #d9efe4;
+  padding: clamp(24px, 2.6vw, 40px);
+  gap: 20px;
+}
+.za-welcome h1 {
+  font-size: clamp(36px, 4vw, 58px);
+  margin-bottom: 6px;
+}
+.za-welcome::after {
+  content: "";
+  position: absolute;
+  right: 4%;
+  z-index: -1;
+  top: 14%;
+  width: 34%;
+  aspect-ratio: 1;
+  background: #faf3c6;
+  border-radius: 50%;
+}
+.za-welcome img {
+  max-width: 38%;
+  align-self: flex-end;
+  max-height: 220px;
+  object-fit: contain;
+  object-position: center bottom;
+  margin-bottom: -45px;
+  filter: drop-shadow(0 6px 12px #182f3212);
+}
+.za-welcome a {
+  margin-top: 20px;
+}
+.za-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.za-metrics > a {
+  padding: 21px 22px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+}
+.za-metrics > a:hover {
+  border-color: var(--teal);
+  box-shadow: 0 7px 18px #182f3208;
+}
+.za-metrics span,
+.za-metrics strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.za-metrics span {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 13px;
+}
+.za-metrics span svg {
+  color: var(--teal);
+}
+.za-metrics strong {
+  margin-top: 10px;
+  justify-content: space-between;
+  font:
+    600 36px/1.2 "Fredoka Variable",
+    sans-serif;
+}
+.za-metrics strong svg {
+  color: var(--muted);
+}
+.za-visits {
+  padding: 17px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.za-visits strong {
+  color: var(--ink);
+  font:
+    550 24px/1.1 "Fredoka Variable",
+    sans-serif;
+}
+.za-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 21px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.za-item:last-child {
+  border-bottom: 0;
+}
+.za-item:nth-child(2) {
+  border-top: 1px solid var(--line);
+}
+.za-toolbar + .za-item {
+  border-top: 0;
+}
+.za-item:hover {
+  background: #f9fcf9;
+}
+.za-item > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.za-item .za-muted {
+  font-size: 13px;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.za-item p.za-muted {
+  max-width: 78ch;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.za-item > .za-row {
+  justify-content: flex-end;
+  min-width: 132px;
+}
+.za-pet-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: var(--mint);
+  color: var(--teal);
+  border-radius: 14px;
+  font-weight: 700;
+}
+.za-item:nth-child(3n) .za-pet-mark {
+  background: #ffeadb;
+  color: #944125;
+}
+.za-item:nth-child(3n + 1) .za-pet-mark {
+  background: #eae7fb;
+  color: #5a4588;
+}
+.za-message {
+  white-space: pre-wrap;
+  max-width: 85ch;
+}
+.za-site {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.za-site .za-form-grid {
+  margin: 0;
+  padding: 24px;
+  gap: 18px;
+}
+.za-site .za-save {
+  padding: 20px 24px;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.za-site .za-save button {
+  margin-left: auto;
+}
+.za-site aside {
+  position: sticky;
+  top: 24px;
+}
+.za-preview {
+  padding: 24px 24px 0;
+  background: #ffe7c7;
+  border-radius: 24px;
+  margin: 0 0 14px;
+  overflow: hidden;
+}
+.za-preview h2 {
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.05;
+  margin: 22px 0 14px;
+}
+.za-preview h2 em {
+  color: var(--teal);
+  font-style: normal;
+}
+.za-preview img {
+  display: block;
+  width: min(280px, 100%);
+  margin: 24px auto -10px;
+}
+.za-bar-track span {
+  background: var(--teal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .za-app :is(a, button) {
+    transition:
+      transform 0.18s,
+      background 0.18s,
+      box-shadow 0.18s;
+  }
+  .za-app .za-metrics a:hover,
+  .za-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+  .za-modal[open] {
+    animation: za-appear 0.2s ease-out;
+  }
+  .za-main {
+    animation: za-appear 0.3s ease-out;
+  }
+  @keyframes za-appear {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 1150px) {
+  .za-app {
+    --rail: 202px;
+  }
+  .za-sidebar {
+    padding: 25px 12px;
+  }
+  .za-topbar {
+    padding: 12px 25px;
+  }
+  .za-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .za-site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .za-site aside {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .za-app {
+    --rail: 0px;
+  }
+  .za-sidebar {
     display: none;
   }
-  .za-queue-avatar {
+  .za-topbar {
+    min-height: 62px;
+    padding: 8px 14px;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #fffbf4;
+  }
+  .za-breadcrumb a,
+  .za-breadcrumb svg {
     display: none;
+  }
+  .za-topbar .za-mobile-menu {
+    display: grid;
+  }
+  .za-metrics {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .za-metrics > a {
+    padding: 14px;
+  }
+  .za-metrics span {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .za-metrics strong {
+    font-size: 30px;
+  }
+  .za-welcome {
+    margin-bottom: 18px;
+  }
+  .za-welcome img {
+    margin-bottom: -27px;
+  }
+  .za-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 16px;
+  }
+  .za-item > :nth-child(3) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .za-item > .za-row {
+    justify-content: flex-start;
+  }
+  .za-pet-mark {
+    width: 34px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .za-filter select {
+    max-width: 70%;
+  }
+  .za-form-grid input,
+  .za-form-grid select,
+  .za-form-grid textarea,
+  .za-search input {
+    font-size: 16px;
+  }
+  .za-site .za-form-grid,
+  .za-site .za-save {
+    padding: 18px;
+  }
+  .za-app .za-icon-btn {
+    padding: 11px;
+  }
+  .za-welcome::after {
+    width: 50%;
+    top: 34%;
+    right: -5%;
+  }
+}
+@media (max-width: 520px) {
+  .za-welcome {
+    display: block;
+    padding: 22px 18px;
+  }
+  .za-welcome img {
+    max-width: 43%;
+    float: right;
+    margin: 10px -10px -28px -8px;
+  }
+  .za-welcome::after {
+    top: auto;
+    bottom: -30%;
+    right: -6%;
+  }
+  .za-welcome a {
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+  .za-welcome a svg {
+    display: none;
+  }
+  .za-app .za-panel-heading {
+    flex-wrap: wrap;
+  }
+  .za-btn {
+    padding: 9px 13px;
+  }
+  .za-toolbar select {
+    max-width: 66%;
   }
 }

@@ -11,5 +11,19 @@ export default defineConfig({
       "/admin/appointments": "http://127.0.0.1:5000",
     },
   },
-  build: { outDir: "dist", sourcemap: false },
+  build: {
+    outDir: "dist",
+    sourcemap: false,
+    assetsInlineLimit: 0,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          // Cache Three.js independently of changes to the animated garden.
+          if (id.endsWith("/three/build/three.core.js")) return "three-core";
+          if (id.endsWith("/three/build/three.module.js"))
+            return "three-renderer";
+        },
+      },
+    },
+  },
 });

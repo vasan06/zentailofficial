@@ -18,8 +18,13 @@ def booking(**updates):
     return {**payload, **updates}
 
 
+def listed(client, **updates):
+    clinic = client.get("/api/studio").json["clinics"][0]
+    return booking(clinic_id=clinic["id"], **updates)
+
+
 def test_booking_uses_session_identity_and_blocks_duplicate(client, db, user_headers):
-    payload = booking(email="victim@example.com")
+    payload = listed(client, email="victim@example.com")
     response = client.post("/api/appointments", json=payload, headers=user_headers)
     assert response.status_code == 201, response.get_json()
     appointment = db.appointments.find_one()
@@ -30,9 +35,15 @@ def test_booking_uses_session_identity_and_blocks_duplicate(client, db, user_hea
 
 
 def test_same_clinic_slot_for_different_users_is_allowed(client, db, user_headers):
-    assert client.post("/api/appointments", json=booking(), headers=user_headers).status_code == 201
+    assert (
+        client.post("/api/appointments", json=listed(client), headers=user_headers).status_code
+        == 201
+    )
     authenticate(client, db, email="second@example.com")
-    assert client.post("/api/appointments", json=booking(), headers=csrf(client)).status_code == 201
+    assert (
+        client.post("/api/appointments", json=listed(client), headers=csrf(client)).status_code
+        == 201
+    )
 
 
 def test_appointments_are_private(client, db, user_headers):
@@ -48,10 +59,10 @@ def test_appointments_are_private(client, db, user_headers):
 def test_appointment_validation(client, db, user_headers):
     for payload in [
         {},
-        booking(date="not-a-date"),
-        booking(time="99:99"),
-        booking(date="2000-01-01"),
-        booking(owner_name={"$ne": None}),
+        listed(client, date="not-a-date"),
+        listed(client, time="99:99"),
+        listed(client, date="2000-01-01"),
+        listed(client, owner_name={"$ne": None}),
     ]:
         assert (
             client.post("/api/appointments", json=payload, headers=csrf(client)).status_code == 400
@@ -141,3 +152,27 @@ def test_appointment_lifecycle_rejects_invalid_transitions(client, db, admin_hea
     )
     record = db.appointments.find_one({"_id": identifier})
     assert record["status"] == "completed" and record["active"] is False
+
+
+def test_request_requires_published_clinic_and_valid_phone(client, user_headers):
+    for invalid in [booking(), booking(clinic_id=str(uuid4())), listed(client, phone="none")]:
+        result = client.post("/api/appointments", json=invalid, headers=user_headers)
+        assert result.status_code == 400
+    response = client.post(
+        "/api/appointments", json=listed(client, clinic_name="Spoof"), headers=user_headers
+    )
+    assert (
+        response.json["appointment"]["clinic_name"]
+        == client.get("/api/studio").json["clinics"][0]["name"]
+    )
+
+
+def test_withdrawal_requires_pending_status_and_same_owner(client, db, user_headers):
+    response = client.post("/api/appointments", json=listed(client), headers=user_headers)
+    url = f"/api/appointments/{response.json['id']}/cancel"
+    other = authenticate(client, db, email="second@example.test")
+    assert client.post(url, headers=other).status_code == 404
+    owner = authenticate(client, db)
+    assert client.post(url, headers=owner).status_code == 200
+    assert client.post(url, headers=owner).status_code == 404
+    assert not db.appointments.find_one()["active"]

@@ -1,6 +1,12 @@
-import React from "react";
 import {
-  Icon,
+  ArrowRight,
+  BookOpen,
+  ChartNoAxesCombined,
+  MapPin,
+  PawPrint,
+  ShoppingBag,
+} from "lucide-react";
+import {
   useResource,
   ResourceState,
   records,
@@ -8,167 +14,117 @@ import {
   statusOf,
   Badge,
 } from "./ui";
-export default function Dashboard() {
-  const stats = useResource("/admin/stats"),
-    bookings = useResource("/api/admin/fetch_bookings");
-  const all = records(bookings.data);
-  const pending = all.filter((a) => statusOf(a) === "pending");
-  const queue = [...pending]
-    .sort((a, b) => Number(urgent(b)) - Number(urgent(a)))
-    .slice(0, 5);
+
+export default function Dashboard({ user }) {
+  const content = useResource("/api/studio");
+  const stats = useResource("/admin/stats");
+  const bookings = useResource("/api/admin/fetch_bookings");
+  const queue = records(bookings.data)
+    .filter((a) => statusOf(a) === "pending")
+    .sort(
+      (a, b) =>
+        Number(urgent(b)) - Number(urgent(a)) ||
+        (a.date + a.time).localeCompare(b.date + b.time),
+    );
   return (
     <>
-      <div className="za-page-heading">
+      <div className="za-welcome">
         <div>
-          <p className="za-eyebrow">Your clinic at a glance</p>
-          <h1>
-            A little clarity.
-            <br />
-            More room for care.
-          </h1>
-          <p>Welcome to your ZenTail workspace.</p>
+          <p className="za-eyebrow">Overview</p>
+          <h1>Hello, {user.name?.trim().split(" ")[0] || "there"}!</h1>
+          <p>
+            {bookings.data && !bookings.error
+              ? queue.length === 1
+                ? "One visit request needs your attention."
+                : queue.length
+                  ? queue.length + " visit requests need your attention."
+                  : "You're caught up on visit requests."
+              : "Review visit requests and manage the website."}
+          </p>
+          <a href="/admin/bookings" className="za-btn">
+            Appointments <ArrowRight size={17} />
+          </a>
         </div>
-        <a href="/admin/bookings" className="za-btn">
-          Manage appointments <Icon name="arrow" size={17} />
-        </a>
+        <img src="/static/pets/friends.webp" alt="" />
       </div>
-      <ResourceState resource={stats}>
-        <section className="za-metrics" aria-label="Clinic activity">
+      <ResourceState resource={content}>
+        <section className="za-metrics" aria-label="Published content">
           {[
-            [
-              "Appointments",
-              stats.data?.total_bookings,
-              "calendar",
-              "All recorded bookings",
-            ],
-            [
-              "Needs urgent review",
-              stats.data?.emergency_count,
-              "paw",
-              "Keyword-flagged appointments",
-            ],
-            ["Products", stats.data?.products, "box", "In your public catalog"],
-            [
-              "Breed profiles",
-              stats.data?.breeds,
-              "paw",
-              "Available to pet owners",
-            ],
-          ].map(([label, count, icon, caption]) => (
-            <article className="za-metric" key={label}>
-              <div className="za-row">
-                <span>{label}</span>
-                <Icon name={icon} />
-              </div>
+            ["clinics", "Clinics", MapPin],
+            ["guides", "Care guides", BookOpen],
+            ["breeds", "Breed profiles", PawPrint],
+            ["products", "Shop links", ShoppingBag],
+          ].map(([key, label, Icon]) => (
+            <a href={"/admin/" + key} key={key}>
+              <span>
+                <Icon size={19} /> {label}
+              </span>
               <strong>
-                {count === undefined
-                  ? "—"
-                  : Number(count).toLocaleString("en-IN")}
+                {content.data?.[key].length} <ArrowRight size={18} />
               </strong>
-              <small>{caption}</small>
-            </article>
+            </a>
           ))}
         </section>
       </ResourceState>
       <div className="za-dashboard-grid">
         <section className="za-panel">
           <div className="za-panel-heading">
-            <div>
-              <p className="za-eyebrow">Next up</p>
-              <h2>Awaiting your care</h2>
-            </div>
+            <h2>Pending visits</h2>
             <a href="/admin/bookings?status=pending" className="za-text-btn">
-              View queue <Icon name="arrow" size={16} />
+              View all <ArrowRight size={16} />
             </a>
           </div>
           <ResourceState
             resource={bookings}
             empty={!queue.length}
-            emptyText="The pending queue is clear"
+            emptyText="No pending requests"
           >
-            {queue.map((a) => (
+            {queue.slice(0, 5).map((a) => (
               <a
-                className="za-queue-item"
                 key={a._id}
-                href="/admin/bookings?status=pending"
+                className="za-item"
+                href={"/admin/bookings?status=pending"}
               >
-                <span
-                  className={`za-queue-avatar ${urgent(a) ? "za-queue-urgent" : ""}`}
-                >
-                  {(a.pet_name || "P")[0]}
+                <span className="za-pet-mark">
+                  <PawPrint size={18} />
                 </span>
                 <div>
-                  <strong>{a.pet_name}</strong>
-                  <span>
+                  <h3>{a.pet_name}</h3>
+                  <p className="za-muted">
                     {a.owner_name} · {a.clinic_name}
-                  </span>
+                  </p>
                 </div>
-                <div className="za-queue-time">
-                  <span>
+                <div>
+                  <p>
                     {a.date} · {a.time}
-                  </span>
+                  </p>
                   <Badge status={urgent(a) ? "urgent" : "pending"} />
                 </div>
-                <Icon name="arrow" size={17} />
               </a>
             ))}
           </ResourceState>
         </section>
-        <aside className="za-care-note">
-          <Icon name="paw" size={42} />
-          <p className="za-eyebrow">A thoughtful next step</p>
-          <h2>
-            Good care starts
-            <br />
-            with a clear queue.
-          </h2>
-          <p>
-            Review appointment reasons, confirm the next visit, and keep pet
-            owners informed.
-          </p>
-          <a href="/admin/bookings" className="za-btn">
-            Open appointments <Icon name="arrow" size={17} />
-          </a>
-          <div className="za-care-line" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
+        <section className="za-panel">
+          <div className="za-panel-heading">
+            <h2>Site visits</h2>
+            <a href="/admin/analytics" className="za-text-btn">
+              Analytics <ChartNoAxesCombined size={17} />
+            </a>
           </div>
-        </aside>
-      </div>
-      <section className="za-panel za-traffic">
-        <div className="za-panel-heading">
-          <div>
-            <p className="za-eyebrow">Community activity</p>
-            <h2>Visits to ZenTail</h2>
-          </div>
-          <a href="/admin/analytics" className="za-text-btn">
-            Explore analytics <Icon name="arrow" size={16} />
-          </a>
-        </div>
-        <ResourceState resource={stats}>
-          <div className="za-traffic-values">
+          <ResourceState resource={stats}>
             {[
-              ["Past 24 hours", stats.data?.visit_daily],
-              ["Past 30 days", stats.data?.visit_monthly],
-              ["Past 365 days", stats.data?.visit_yearly],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <span>{label}</span>
-                <strong>
-                  {value === undefined
-                    ? "—"
-                    : Number(value).toLocaleString("en-IN")}
-                </strong>
+              ["Past 24 hours", "visit_daily"],
+              ["Past 30 days", "visit_monthly"],
+              ["Past 365 days", "visit_yearly"],
+            ].map(([period, key]) => (
+              <div className="za-visits" key={key}>
+                <span>{period}</span>
+                <strong>{stats.data?.[key]?.toLocaleString("en-IN")}</strong>
               </div>
             ))}
-          </div>
-        </ResourceState>
-      </section>
+          </ResourceState>
+        </section>
+      </div>
     </>
   );
 }
@@ -182,8 +138,8 @@ export function Analytics() {
       <div className="za-page-heading">
         <div>
           <p className="za-eyebrow">Community activity</p>
-          <h1>Understand the journey.</h1>
-          <p>Aggregate page visits and interactions across ZenTail.</p>
+          <h1>Analytics</h1>
+          <p>Page visits and button clicks across the site.</p>
         </div>
         <button className="za-btn za-secondary" onClick={resource.reload}>
           Refresh
@@ -195,7 +151,7 @@ export function Analytics() {
           <strong>
             {Number(data.total_visits || 0).toLocaleString("en-IN")}
           </strong>
-          <p>Page visits are not unique visitors.</p>
+          <p>Each page load counts as one visit.</p>
         </div>
         <div className="za-dashboard-grid">
           {[

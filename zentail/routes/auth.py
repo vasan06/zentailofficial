@@ -1,7 +1,7 @@
 """Authentication endpoints. Administrative roles are provisioned out of band."""
 
-import re
 from datetime import datetime, timezone
+from uuid import uuid4
 
 import bcrypt
 import click
@@ -12,7 +12,6 @@ from ..database import DatabaseError, DuplicateKeyError, get_db
 from ..security import csrf_token, current_user, limiter
 
 bp = Blueprint("auth", __name__, cli_group=None)
-EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 # A fixed valid hash makes nonexistent-account password checks nontrivial, too.
 DUMMY_HASH = generate_password_hash("dummy-password-never-used-for-login")
 
@@ -22,11 +21,17 @@ def _body():
     return value if isinstance(value, dict) else {}
 
 
-def _email(value):
+def normalize_email(value):
+    """Apply the same bounded address checks to account and contact forms."""
     if not isinstance(value, str):
         return None
     value = value.strip().lower()
-    return value if len(value) <= 254 and EMAIL.fullmatch(value) else None
+    if len(value) > 254 or not value.isprintable() or any(c.isspace() for c in value):
+        return None
+    local, _, domain = value.partition("@")
+    if not local or "@" in domain or "." not in domain or not all(domain.split(".")):
+        return None
+    return value
 
 
 def _verify(stored, password):
@@ -44,7 +49,7 @@ def _verify(stored, password):
 
 def _establish(record):
     session.clear()
-    session["user"] = {"id": str(record["_id"])}
+    session["user"] = {"id": str(record["_id"]), "version": record.get("session_version")}
     session.permanent = True
     user = {
         "id": str(record["_id"]),
@@ -56,7 +61,7 @@ def _establish(record):
         success=True,
         user=user,
         csrf_token=csrf_token(),
-        redirect="/admin" if user["role"] == "admin" else "/home",
+        redirect="/admin" if user["role"] == "admin" else "/account",
     )
 
 
@@ -76,7 +81,7 @@ def session_user():
 def register():
     data = _body()
     email, password, name = (
-        _email(data.get("email")),
+        normalize_email(data.get("email")),
         data.get("password"),
         data.get("name"),
     )
@@ -109,7 +114,7 @@ def register():
 @limiter.limit("10 per minute; 60 per hour")
 def login():
     data = _body()
-    email, password = _email(data.get("email")), data.get("password")
+    email, password = normalize_email(data.get("email")), data.get("password")
     if not email or not isinstance(password, str) or not 1 <= len(password) <= 128:
         return jsonify(error="Invalid email or password."), 401
     record = get_db().users.find_one({"email": email})
@@ -149,7 +154,7 @@ def firebase_login():
         return jsonify(error="Firebase sign-in is unavailable."), 503
     except Exception:
         return jsonify(error="The identity token could not be verified."), 401
-    email = _email(claims.get("email"))
+    email = normalize_email(claims.get("email"))
     if not email or claims.get("email_verified") is not True:
         return jsonify(error="A verified email address is required."), 401
     # Explicit linking only: avoid granting access to a privileged local account by email.
@@ -164,13 +169,13 @@ def firebase_login():
 @click.option("--revoke", is_flag=True, help="Remove administrator access instead.")
 def set_admin(email, revoke):
     """Explicitly provision an existing account; never infer roles from email."""
-    normalized = _email(email)
+    normalized = normalize_email(email)
     if not normalized:
         raise click.ClickException("Enter a valid existing account email.")
     try:
         result = get_db().users.update_one(
             {"email": normalized, "disabled": {"$ne": True}},
-            {"$set": {"role": "user" if revoke else "admin"}},
+            {"$set": {"role": "user" if revoke else "admin", "session_version": str(uuid4())}},
         )
     except DatabaseError as exc:
         raise click.ClickException(

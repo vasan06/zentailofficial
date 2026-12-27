@@ -1,0 +1,152 @@
+.zt-playroom {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 32px;
+  width: 100%;
+  background: radial-gradient(
+    ellipse at 48% 41%,
+    #f7ffe1 0%,
+    #dff4ea 60%,
+    #c4ecda 100%
+  );
+  color: #193930;
+}
+.zt-playroom-stage {
+  position: relative;
+  aspect-ratio: 1.73;
+  max-height: 509px;
+  min-height: 260px;
+  width: 100%;
+}
+.zt-playroom-stage canvas,
+.zt-playroom-poster {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.zt-playroom-stage canvas {
+  cursor: grab;
+  touch-action: pan-y;
+  outline-offset: -7px;
+  border-radius: 30px;
+}
+.zt-playroom-stage canvas:active {
+  cursor: grabbing;
+}
+.zt-playroom-poster {
+  box-sizing: border-box;
+  padding: 6%;
+}
+.zt-playroom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.6cqw, 13px);
+  padding: 0 10px clamp(16px, 3.5cqw, 30px);
+}
+.zt-playroom button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 40px;
+  background: #fffefa;
+  color: inherit;
+  font: inherit;
+  font-weight: 730;
+  font-size: clamp(12px, 2.7cqw, 15px);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px clamp(11px, 3cqw, 24px);
+  box-shadow:
+    0 3px 0 #1a4c3a26,
+    0 6px 14px #133e280c;
+  transition:
+    transform 0.16s,
+    background-color 0.16s;
+}
+.zt-playroom button:hover {
+  background: #fffbeb;
+  transform: translateY(-2px);
+}
+.zt-playroom button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.zt-playroom button:focus-visible,
+.zt-playroom canvas:focus-visible {
+  outline: 3px solid #006d65;
+}
+.zt-playroom-actions svg {
+  color: #006d65;
+}
+.zt-playroom-actions button:first-child svg {
+  color: #dd572e;
+}
+.zt-playroom-actions button:last-child svg {
+  color: #087eba;
+}
+.zt-playroom .zt-pause {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+}
+.zt-rotate {
+  position: absolute;
+  left: 20px;
+  top: 24px;
+  font-size: 13px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #315247;
+  pointer-events: none;
+}
+.zt-playroom-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (max-width:585px) {
+  .zt-playroom-stage {
+    aspect-ratio: 1.24;
+  }
+  .zt-rotate {
+    top: 16px;
+    left: 16px;
+    font-size: 11px;
+  }
+  .zt-playroom .zt-pause {
+    top: 10px;
+    right: 10px;
+  }
+  .zt-playroom-actions button {
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    padding-inline: 3px;
+    max-width: 130px;
+    border-radius: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zt-playroom button {
+    transition: none;
+  }
+}
+.zt-unavailable {
+  text-align: center;
+  font-size: 1rem;
+  padding: 0 2rem 2rem;
+}

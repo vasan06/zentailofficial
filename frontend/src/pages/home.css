@@ -1,0 +1,459 @@
+.mast {
+  background:
+    radial-gradient(ellipse at 79% 74%, #ffedca 0, transparent 53%),
+    var(--cream);
+  position: relative;
+  padding: clamp(2.5rem, 3.6vw, 4.3rem) 0 clamp(5.4rem, 7vw, 7.5rem);
+  overflow: clip;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  align-items: center;
+}
+.pitch {
+  z-index: 1;
+  animation: reach 0.56s ease-out both;
+}
+@keyframes reach {
+  from {
+    transform: translateY(12px);
+  }
+}
+.pitch h1 {
+  font-size: clamp(4rem, 6.88vw, 6.45rem);
+  line-height: 0.99;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  text-wrap: initial;
+}
+.pitch h1 span {
+  position: relative;
+  color: var(--accent);
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 0.13em;
+}
+.pitch h1 svg {
+  position: absolute;
+  bottom: -0.1em;
+  left: 1%;
+  height: 0.23em;
+  width: 91%;
+  transform: rotate(-1deg);
+}
+.pitch p {
+  margin: clamp(26px, 2.4vw, 38px) 0 1.8em;
+  font-size: clamp(1.05rem, 1.37vw, 1.27rem);
+  max-width: 23em;
+  line-height: 1.58;
+  color: #3d5556;
+}
+.pitch .btn {
+  min-height: 56px;
+  font-size: 1.06rem;
+  padding-inline: 1.47em;
+}
+.pitch .secondary {
+  border: 1.6px solid #86a39e;
+  background: #ffffff4d;
+}
+.pitch .secondary:hover {
+  background: white;
+}
+.family {
+  position: relative;
+  aspect-ratio: 1.42;
+  width: 106%;
+  margin-left: -1%;
+  isolation: isolate;
+  --x: 0;
+  --y: 0;
+  animation: reach 0.65s ease-out both;
+}
+.family > * {
+  position: absolute;
+}
+.friends {
+  width: 99%;
+  height: 95%;
+  object-fit: contain;
+  object-position: bottom;
+  bottom: 0;
+  left: 0;
+}
+.sun {
+  inset: 11% 5% 2% 7%;
+  background: linear-gradient(156deg, #ffe39d, #ffd188 65%, #ffe1a0);
+  border-radius: 56% 44% 52% 45% / 59% 60% 40% 38%;
+  transform: rotate(4deg);
+  opacity: 0.93;
+}
+.shadow {
+  bottom: 1%;
+  height: 10%;
+  left: 4%;
+  right: 4%;
+  background: #9649185c;
+  filter: blur(15px);
+  border-radius: 50%;
+}
+.flourish {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  transform: translate(calc(-15px * var(--x)), calc(-16px * var(--y)));
+  transition: transform 0.42s ease-out;
+}
+.love,
+.twig {
+  transition: translate 0.4s;
+  filter: drop-shadow(1px 6px 5px #bd63332b);
+  translate: calc(32px * var(--x)) calc(28px * var(--y));
+}
+.love {
+  width: 9.5%;
+  left: 11%;
+  top: 12%;
+  rotate: -18deg;
+  animation: hover-toy 3.2s ease-in-out 1 both;
+}
+.twig {
+  width: 14%;
+  right: 1%;
+  top: 14%;
+  rotate: 29deg;
+  animation: hover-toy 3.6s 0.25s ease-in-out 1 both;
+}
+@keyframes hover-toy {
+  0%,
+  100% {
+    transform: none;
+  }
+  52% {
+    transform: translateY(-14px) rotate(13deg);
+  }
+}
+.play-tag {
+  bottom: -1.5%;
+  left: 38%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fffffffa;
+  padding: 0.58em 1.1em 0.58em 0.65em;
+  box-shadow: 0 5px 18px #694a2625;
+  border-radius: 32px;
+  font-size: 0.94rem;
+  font-weight: 720;
+  transform: rotate(-4deg);
+  transition: transform 0.22s;
+}
+.play-tag span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.8em;
+  height: 1.8em;
+  background: var(--accent);
+  color: white;
+}
+.play-tag:hover {
+  transform: translateY(-4px) rotate(0deg) scale(1.05);
+}
+.wave {
+  position: absolute;
+  width: 100%;
+  height: clamp(3rem, 4.1vw, 5rem);
+  bottom: -1px;
+  left: 0;
+  color: white;
+}
+.section-top {
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.section-top h2 {
+  font-size: clamp(2rem, 2.85vw, 2.65rem);
+}
+.explore {
+  padding: clamp(2rem, 3vw, 3.4rem) 0;
+}
+.pet-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: clamp(0.7rem, 2.4vw, 2.6rem);
+}
+.pet-row a {
+  font-size: clamp(0.93rem, 1.35vw, 1.15rem);
+  font-weight: 690;
+  text-align: center;
+}
+.portrait,
+.pet-art {
+  display: block;
+  aspect-ratio: 1;
+}
+.pet-art {
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+}
+.portrait {
+  margin: 0 auto 13px;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  transition:
+    transform 0.36s cubic-bezier(0.25, 1.6, 0.5, 1),
+    box-shadow 0.32s;
+}
+.portrait .pet-art {
+  width: 94%;
+  transform: translateY(8%);
+  transition: transform 0.33s;
+}
+.pet-row a:hover .portrait {
+  transform: translateY(-7px) rotate(-5deg);
+  box-shadow: 0 8px 15px #30544514;
+}
+.pet-row a:hover .pet-art {
+  transform: translateY(3%) scale(1.08);
+}
+.play {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 6%;
+  padding: 4.8rem 0;
+}
+.play h2,
+.play h1 {
+  margin: 12px 0 16px;
+  font-size: clamp(2.5rem, 4.4vw, 4.1rem);
+}
+.play p:not(.kicker) {
+  max-width: 345px;
+  margin-bottom: 1.7rem;
+  font-size: 1.13rem;
+}
+.journal {
+  padding: 1.6rem 0 6rem;
+}
+.stories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.stories a {
+  min-height: 245px;
+  padding: 1.8rem;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+}
+.stories h3 {
+  max-width: 68%;
+  font-size: clamp(1.5rem, 2.25vw, 2rem);
+  margin-top: 9px;
+}
+.stories small {
+  font-weight: 680;
+}
+.stories .pet-art,
+.stories .art {
+  width: 44%;
+  right: 0;
+  bottom: -10%;
+  position: absolute;
+  transition: transform 0.38s;
+}
+.stories a:hover .pet-art {
+  transform: rotate(-6deg) translateY(-8px);
+}
+.stories svg {
+  position: absolute;
+  bottom: 1.5rem;
+}
+@media (max-width: 1100px) {
+  .pitch .btn {
+    font-size: 0.97rem;
+    padding-inline: 1.2em;
+    min-height: 50px;
+  }
+  .pitch .actions {
+    gap: 9px;
+  }
+  .pet-row {
+    gap: 1.35vw;
+  }
+  .stories a {
+    padding: 1.3rem;
+  }
+  .stories h3 {
+    max-width: 90%;
+  }
+  .play {
+    gap: 3%;
+  }
+}
+@media (max-width: 880px) {
+  .hero {
+    grid-template-columns: 47% 53%;
+  }
+  .pitch h1 {
+    font-size: 7.3vw;
+  }
+  .pitch .btn {
+    font-size: 0.87rem;
+    min-height: 46px;
+    padding-inline: 0.95em;
+    gap: 6px;
+  }
+  .pitch .btn svg {
+    width: 16px;
+  }
+  .pitch p {
+    font-size: 1rem;
+    margin-bottom: 1.4rem;
+  }
+  .play-tag {
+    font-size: 0.82rem;
+    left: 36%;
+  }
+  .pet-row {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 22px;
+  }
+  .portrait {
+    width: 84%;
+  }
+  .play {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 3rem 0;
+  }
+  .play p:not(.kicker) {
+    max-width: none;
+    margin-bottom: 1rem;
+  }
+  .stories {
+    gap: 1rem;
+  }
+  .stories a {
+    min-height: 215px;
+  }
+}
+@media (max-width: 735px) {
+  .mast {
+    padding: 2rem 0 3.6rem;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .pitch {
+    text-align: center;
+  }
+  .pitch h1 {
+    font-size: clamp(3.22rem, 12.55vw, 4.65rem);
+  }
+  .pitch h1 span {
+    margin: auto;
+  }
+  .pitch p {
+    margin: 22px auto;
+    font-size: 1rem;
+    max-width: 25rem;
+    text-wrap: pretty;
+  }
+  .pitch .actions {
+    justify-content: center;
+    gap: 10px;
+  }
+  .pitch .btn {
+    font-size: clamp(0.8rem, 3.75vw, 0.98rem);
+    padding-inline: 1.08em;
+    min-height: 47px;
+  }
+  .family {
+    width: min(103%, 490px);
+    margin-left: 0;
+  }
+  .wave {
+    height: 34px;
+  }
+  .play-tag {
+    bottom: -3%;
+    left: 35%;
+    font-size: 13px;
+  }
+  .section-top {
+    margin-bottom: 1.45rem;
+    gap: 5px;
+  }
+  .section-top h2 {
+    font-size: clamp(1.56rem, 6.5vw, 2rem);
+  }
+  .section-top .text {
+    font-size: 0.85rem;
+    gap: 4px;
+  }
+  .pet-row {
+    gap: 1.3rem 12px;
+  }
+  .pet-row a {
+    font-size: 0.85rem;
+  }
+  .portrait {
+    margin-bottom: 9px;
+    width: 100%;
+  }
+  .stories {
+    grid-template-columns: 1fr;
+  }
+  .stories a {
+    min-height: 185px;
+    padding: 1.4rem;
+  }
+  .stories h3 {
+    font-size: 1.65rem;
+    max-width: 60%;
+  }
+  .stories .pet-art,
+  .stories .art {
+    max-width: 165px;
+  }
+  .play {
+    padding-top: 1.8rem;
+  }
+  .journal {
+    padding-bottom: 3rem;
+  }
+}
+@media (max-width: 380px) {
+  .pitch .btn {
+    padding-inline: 0.79em;
+    gap: 0.28em;
+    font-size: 0.8rem;
+  }
+  .pet-row {
+    column-gap: 7px;
+  }
+  .pet-row a {
+    font-size: 0.75rem;
+  }
+  .section-top .text {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 580px) {
+  .mast {
+    padding-top: 1.6rem;
+  }
+}

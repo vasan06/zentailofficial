@@ -2,8 +2,9 @@
 
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlencode
 
-from flask import Blueprint, current_app, jsonify, redirect, send_from_directory
+from flask import Blueprint, current_app, jsonify, redirect, request, send_from_directory
 
 from zentail.database import DatabaseError, get_db
 from zentail.security import current_user
@@ -26,6 +27,10 @@ def assets(filename):
 
 
 @bp.get("/")
+@bp.get("/login")
+@bp.get("/care")
+@bp.get("/contact")
+@bp.get("/play")
 @bp.get("/create-account")
 @bp.get("/home")
 @bp.get("/products")
@@ -38,15 +43,24 @@ def public_page(product_id=None):
     return document()
 
 
+@bp.get("/account")
 @bp.get("/book-slot")
 @bp.get("/appointment-success/<appointment_id>")
 def account_page(appointment_id=None):
     if not current_user():
-        return redirect("/")
+        target = request.full_path.removesuffix("?")
+        return redirect("/login?" + urlencode({"next": target}))
     return document()
 
 
 @bp.get("/admin")
+@bp.get("/admin/site")
+@bp.get("/admin/clinics")
+@bp.get("/admin/guides")
+@bp.get("/admin/users")
+@bp.get("/admin/messages")
+@bp.get("/admin/archive")
+@bp.get("/admin/audit")
 @bp.get("/admin/products")
 @bp.get("/admin/bookings")
 @bp.get("/admin/breeds")
@@ -55,7 +69,7 @@ def account_page(appointment_id=None):
 def admin_page():
     user = current_user()
     if not user:
-        return redirect("/")
+        return redirect("/login")
     if user["role"] != "admin":
         return redirect("/home")
     return document()
@@ -64,7 +78,6 @@ def admin_page():
 def init_page_tracking(app):
     @app.after_request
     def track_page(response):
-        from flask import request
 
         if (
             request.method == "GET"
@@ -73,7 +86,7 @@ def init_page_tracking(app):
         ):
             try:
                 get_db().analytics_visits.insert_one(
-                    {"page": request.path, "timestamp": datetime.now(timezone.utc)}
+                    {"page": request.url_rule.rule, "timestamp": datetime.now(timezone.utc)}
                 )
             except DatabaseError:
                 app.logger.warning("Page analytics unavailable")

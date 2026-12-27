@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -16,12 +18,14 @@ from sqlalchemy import (
     DateTime,
     Float,
     Index,
+    Integer,
     MetaData,
     String,
     Table,
     Text,
     and_,
     create_engine,
+    event,
     func,
     select,
     true,
@@ -152,6 +156,59 @@ Index("breeds_name", breeds.c.name)
 Index("visits_timestamp", analytics_visits.c.timestamp)
 Index("events_timestamp", analytics_events.c.timestamp)
 TABLES = {table.name: table for table in metadata.tables.values()}
+
+
+# Only the tables above are legacy MongoDB import targets. Keep the studio and
+# its inbox out of that adapter so imports cannot replace editorial records.
+pet_profiles = Table(
+    "pet_profiles",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("owner", String(36), nullable=False, index=True),
+    Column("data", JSON, nullable=False),
+)
+studio_content = Table(
+    "studio_content",
+    metadata,
+    Column("position", Integer, primary_key=True),
+    Column("id", String(36), nullable=False, unique=True),
+    Column("kind", String(20), nullable=False),
+    Column("data", JSON, nullable=False),
+)
+contact_messages = Table(
+    "contact_messages",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("name", String(100), nullable=False),
+    Column("email", String(254), nullable=False),
+    Column("message", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+)
+studio_audit = Table(
+    "studio_audit",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("actor", String(254), nullable=False),
+    Column("action", String(20), nullable=False),
+    Column("kind", String(20), nullable=False),
+    Column("record_id", String(36), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+)
+
+
+@event.listens_for(studio_content, "after_create")
+def _seed_studio(table, connection, **_):
+    """Seed once with the schema. Re-running init-db preserves edits and deletions."""
+    from .routes.studio import COLLECTIONS, validate_content
+
+    root = Path(__file__).parent / "content"
+    rows = []
+    for kind in ("site", *COLLECTIONS):
+        initial = json.loads((root / f"{kind}.json").read_text(encoding="utf-8"))
+        for doc in [initial] if kind == "site" else initial:
+            record_id = "site" if kind == "site" else str(uuid4())
+            rows.append({"kind": kind, "id": record_id, "data": validate_content(kind, doc)})
+    connection.execute(table.insert(), rows)
 
 
 def _db_error(exc):
@@ -343,8 +400,6 @@ def init_db(app):
     url = app.config.get("DATABASE_URL") or app.config.get("DATABASE")
     local_fallback = not url and app.config.get("LOCAL_DEVELOPMENT")
     if local_fallback:
-        from pathlib import Path
-
         local_path = Path(
             app.config.get("LOCAL_DB_PATH") or Path(app.instance_path) / "zentail-dev.sqlite3"
         )

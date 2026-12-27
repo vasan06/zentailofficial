@@ -9,6 +9,17 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zentail
+          POSTGRES_PASSWORD: disposable-test-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zentail"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,12 +32,44 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check zentail tests
       - run: python -m pytest -q
-      - run: npm ci && npm test && npm run build
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://postgres:disposable-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/zentail
+      - run: npm ci && npm test && npm run format:check && npm run build
         working-directory: frontend
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/browser_smoke.py
+      - run: python tests/browser_smoke.py --playroom
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
           path: frontend/dist
+
+  draft-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the v3 draft only when its release notes first reach main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          added=$(git diff --diff-filter=A --name-only "$BEFORE" "$GITHUB_SHA" -- RELEASE_NOTES.md)
+          [[ "$added" == "RELEASE_NOTES.md" ]] || exit 0
+          [[ "$(jq -r .version frontend/package.json)" == "3.0.0" ]] || exit 0
+          releases=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          if grep -Fxq 'v3.0.0' <<< "$releases" || git show-ref --verify --quiet refs/tags/v3.0.0; then
+            echo "Existing tag or release preserved."
+            exit 0
+          fi
+          gh release create v3.0.0 --draft --target "$GITHUB_SHA" \
+            --title "ZenTail v3.0.0" --notes-file RELEASE_NOTES.md

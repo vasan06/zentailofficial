@@ -84,7 +84,7 @@ export default function Bookings() {
         <div>
           <p className="za-eyebrow">Care coordination</p>
           <h1>Appointments</h1>
-          <p>Every patient, every next step. Keep care moving.</p>
+          <p>Check availability with the clinic before approving a request.</p>
         </div>
         <button
           className="za-btn za-secondary"
@@ -253,7 +253,9 @@ export default function Bookings() {
                 ? "This permanently removes the appointment record. This cannot be undone."
                 : selected.action === "cancel"
                   ? "The appointment will be cancelled. Include a clear reason for the owner."
-                  : `This will update the appointment to ${selected.action === "approve" ? "confirmed" : selected.action === "reopen" ? "pending" : selected.action === "complete" ? "completed" : "consulted"}.`}
+                  : selected.action === "approve"
+                    ? "Only approve after the clinic confirms this time. This updates the owner’s request in ZenTail."
+                    : `This will update the appointment to ${selected.action === "reopen" ? "pending" : selected.action === "complete" ? "completed" : "consulted"}.`}
             </p>
             {selected.action === "cancel" && (
               <Field
